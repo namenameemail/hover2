@@ -20,7 +20,7 @@ export class DivRefService {
         this.refs[elementId] = undefined
     }
 
-    getDivSizeById = (elementId: DivId) => (): Vec => {
+    getDivSizeById = (elementId: DivId): Vec => {
         return [this.refs[elementId]?.ref.current?.offsetWidth || 0, this.refs[elementId]?.ref.current?.offsetHeight || 0];
     };
 }

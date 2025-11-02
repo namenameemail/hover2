@@ -7,12 +7,13 @@
     align-items: center;
     justify-content: center;
 
-    background: white;
+    background: grey;
     /*background: white;*/
 
     flex-direction: column;
     position: relative;
     /*border: 1px solid red;*/
+
 }
 
 .firstRow {

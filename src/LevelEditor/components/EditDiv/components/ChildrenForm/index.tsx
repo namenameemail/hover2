@@ -11,7 +11,9 @@ import { setActiveDiv } from "../../../../store/currentProject/tree";
 import { getValueChangeByUnit } from "../../../../../components/inputs/Vec2NumberUnitDrag";
 import { useEditorDispatch, useEditorSelector } from "../../../../store";
 import { getInitialDivState } from "../../../../store/currentProject/tree/helpers/getInitialDivState";
+import { refService } from "../../../EditorCanvas/refService";
 import { useDivRefContext } from "../../../Preview/context/DivRefContext";
+
 
 export interface ChildrenFormProps {
     isParentActivePath?: boolean;
@@ -30,9 +32,8 @@ export interface ChildrenFormProps {
 export function ChildrenForm(props: ChildrenFormProps) {
 
     const rootId = useEditorSelector(selectTreeRootId);
-    const divRefContext = useDivRefContext();
-    const { refService: { current: refService } } = divRefContext;
-    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
 
 
     const editorParams = useEditorSelector(selectEditorParams);

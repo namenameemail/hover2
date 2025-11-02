@@ -41,7 +41,8 @@ import { Vec2NumberUnitInputDragFor } from "../../../components/inputs/Vec2Numbe
 import { CollectableSelectFor } from "../CollectableSelect";
 import { ViewDiv } from "../ViewDiv";
 import { ReceivableForm } from "./ReceivableForm";
-import { useDivRefContext } from "../Preview/context/DivRefContext";
+import { refService } from '../EditorCanvas/refService';
+import { useDivRefContext } from '../Preview/context/DivRefContext';
 // import { getDivSizeById, refService } from "../../services/divRefService";
 
 export interface DivFormProps {
@@ -59,9 +60,9 @@ export function DivForm(props: DivFormProps) {
     const { className, id } = props;
     const rootId = useEditorSelector(selectTreeRootId);
 
-    const divRefContext = useDivRefContext();
-    const { refService: { current: refService } } = divRefContext;
-    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+
 
     const activeElementId = useEditorSelector(selectActiveDivId);
     const activePath = useEditorSelector(selectIdsPathById(activeElementId as string));
@@ -75,8 +76,8 @@ export function DivForm(props: DivFormProps) {
     const styleParameters = state?.styleParameters || {} as DivStyleParameters;
     const positionParameters = state?.positionParameters || {} as DivPositionParameters;
     const behaviourParameters = state?.behaviourParameters || {} as DivBehaviourParameters; // чето сделать с приведением
-    const { ref: parentDivRef } = refService?.refs[state?.parent as string] || {};
-    const { ref: currentDivRef } = refService?.refs[state?.id as string] || {};
+    const { ref: parentDivRef } = refService.current?.refs[state?.parent as string] || {};
+    const { ref: currentDivRef } = refService.current?.refs[state?.id as string] || {};
 
     const dispatch = useEditorDispatch();
 
@@ -160,6 +161,7 @@ export function DivForm(props: DivFormProps) {
                         getRootSize={getRootSize}
                         getParentSize={getParentSize}
                         separator={' '}
+                        pointerLock
                     />
 
                     <Vec2NumberUnitInputDragFor
@@ -175,7 +177,7 @@ export function DivForm(props: DivFormProps) {
 
                     <NumberDragPointerLockFor name={'angle'} min={0}>
                         <BlurEnterNumberInputFor name={'angle'} title={'angle'}
-                                                 placeholder={'angle'}></BlurEnterNumberInputFor>
+                            placeholder={'angle'}></BlurEnterNumberInputFor>
                     </NumberDragPointerLockFor>
 
 
@@ -187,24 +189,24 @@ export function DivForm(props: DivFormProps) {
                 onChange={handleDivBehaveParamsChange}
                 className={styles.divForm}
             >
-                <CheckboxFor className={styles.checkbox} name={'isOpen'} text={'open'}/>
-                <CheckboxFor className={styles.checkbox} name={'stopClickPropagation'} text={'stopClickPropagation'}/>
+                <CheckboxFor className={styles.checkbox} name={'isOpen'} text={'open'} />
+                <CheckboxFor className={styles.checkbox} name={'stopClickPropagation'} text={'stopClickPropagation'} />
 
 
                 {!behaviourParameters.isOpen && (<>
-                    <SelectArrayFor name={'openEvent'} options={interactionEvent} title={'open event'}/>
-                    <SelectArrayFor name={'closeEvent'} options={interactionEvent} title={'close event'}/>
+                    <SelectArrayFor name={'openEvent'} options={interactionEvent} title={'open event'} />
+                    <SelectArrayFor name={'closeEvent'} options={interactionEvent} title={'close event'} />
                 </>)}
-
+                {/* 
                 <div className={styles.header}>collectable</div>
-                <CheckboxFor className={styles.checkbox} name={'isCollectable'} text={' collectable'}/>
+                <CheckboxFor className={styles.checkbox} name={'isCollectable'} text={' collectable'} />
                 {behaviourParameters.isCollectable && (
                     <For<CollectableParameters>
                         value={behaviourParameters.collectableParameters}
                         onChange={handleCollectParamsChange}
                         className={styles.divForm}
                     >
-                        <SelectArrayFor name={'collectEvent'} options={interactionEvent} title={'collect event'}/>
+                        <SelectArrayFor name={'collectEvent'} options={interactionEvent} title={'collect event'} />
                         <Vec2NumberUnitInputDragFor
                             angle={parentAngle}
                             units={allUnits}
@@ -215,11 +217,11 @@ export function DivForm(props: DivFormProps) {
                             getParentSize={getParentSize}
                             separator={' '}
                         />
-                        <BlurEnterTextInputFor name={'name'}/>
+                        <BlurEnterTextInputFor name={'name'} />
                     </For>)}
 
 
-                <ReceivableForm id={id}/>
+                <ReceivableForm id={id} /> */}
 
             </For>
 
@@ -233,14 +235,14 @@ export function DivForm(props: DivFormProps) {
 
                 <div className={styles.header}>background</div>
                 <BlurEnterTextInputFor name={'color'} title={'background color'}
-                                       placeholder={'background color'}></BlurEnterTextInputFor>
+                    placeholder={'background color'}></BlurEnterTextInputFor>
                 <BlurEnterTextInputFor name={'backgroundPosition'} title={'background position'}
-                                       placeholder={'background position'}></BlurEnterTextInputFor>
+                    placeholder={'background position'}></BlurEnterTextInputFor>
                 <BlurEnterTextInputFor name={'backgroundRepeat'} title={'background repeat'}
-                                       placeholder={'background repeat'}></BlurEnterTextInputFor>
+                    placeholder={'background repeat'}></BlurEnterTextInputFor>
                 <BlurEnterTextInputFor name={'backgroundSize'} title={'background size'}
-                                       placeholder={'background size'}></BlurEnterTextInputFor>
-                <ImageSelectFor name={'backgroundImageId'} placeholder={'background image'} title={'background image'}/>
+                    placeholder={'background size'}></BlurEnterTextInputFor>
+                <ImageSelectFor name={'backgroundImageId'} placeholder={'background image'} title={'background image'} />
 
 
                 {!isRoot && (<>
@@ -262,12 +264,12 @@ export function DivForm(props: DivFormProps) {
 
                     <SelectArrayFor name={'borderStyle'} options={borderTypes} title={'border style'}></SelectArrayFor>
                     <BlurEnterTextInputFor name={'borderColor'} placeholder={'border color'}
-                                           title={'border color'}></BlurEnterTextInputFor>
+                        title={'border color'}></BlurEnterTextInputFor>
 
                 </>)}
 
                 <div className={styles.header}>shadow</div>
-                <CheckboxFor className={styles.checkbox} name={'shadowInset'} text={'inset'}/>
+                <CheckboxFor className={styles.checkbox} name={'shadowInset'} text={'inset'} />
 
 
                 <Vec2NumberUnitInputDragFor
@@ -296,12 +298,12 @@ export function DivForm(props: DivFormProps) {
                 />
 
                 <BlurEnterTextInputFor name={'shadowColor'} placeholder={'shadow color'}
-                                       title={'shadow color'}></BlurEnterTextInputFor>
+                    title={'shadow color'}></BlurEnterTextInputFor>
 
 
                 <div className={styles.header}>text</div>
                 <BlurEnterTextInputFor name={'text'} placeholder={'text'}
-                                       title={'text'}/>
+                    title={'text'} />
 
                 <Vec2NumberUnitInputDragFor
                     angle={parentAngle + positionParameters.angle}
@@ -321,9 +323,9 @@ export function DivForm(props: DivFormProps) {
                     autoResetUnitTo={SizeUnit.px}
                 />
 
-                <FontSelectFor className={styles.fontSelector} name={'fontId'} title={'font'} placeholder={'font'}/>
+                <FontSelectFor className={styles.fontSelector} name={'fontId'} title={'font'} placeholder={'font'} />
                 <BlurEnterTextInputFor
-                    name={'textColour'} placeholder={'text color'} title={'text color'}/>
+                    name={'textColour'} placeholder={'text color'} title={'text color'} />
 
 
                 <div className={styles.header}>text shadow</div>

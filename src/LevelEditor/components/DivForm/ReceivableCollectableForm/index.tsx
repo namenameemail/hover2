@@ -40,7 +40,8 @@ import { NumberUnitDragPLInputFor } from "../../../../components/For/components/
 import { Vec2NumberUnitInputDragFor } from "../../../../components/inputs/Vec2NumberUnitInputDrag";
 import { CollectableSelectFor } from "../../CollectableSelect";
 import { ViewDiv } from "../../ViewDiv";
-import { useDivRefContext } from "../../Preview/context/DivRefContext";
+import { refService } from '../../EditorCanvas/refService';
+import { useDivRefContext } from '../../Preview/context/DivRefContext';
 
 export interface ReceivableCollectableFormProps {
     className?: string;
@@ -58,9 +59,10 @@ export function ReceivableCollectableForm(props: ReceivableCollectableFormProps)
     const { className, id, collectableId } = props;
     const rootId = useEditorSelector(selectTreeRootId);
 
-    const divRefContext = useDivRefContext();
-    const { refService: { current: refService } } = divRefContext;
-    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+
+
 
     const activeElementId = useEditorSelector(selectActiveDivId);
     const activePath = useEditorSelector(selectIdsPathById(activeElementId as string));
@@ -75,8 +77,8 @@ export function ReceivableCollectableForm(props: ReceivableCollectableFormProps)
     const styleParameters = state?.styleParameters || {} as DivStyleParameters;
     const positionParameters = state?.positionParameters || {} as DivPositionParameters;
     const behaviourParameters = state?.behaviourParameters || {} as DivBehaviourParameters; // чето сделать с приведением
-    const { ref: parentDivRef } = refService?.refs[state?.parent as string] || {};
-    const { ref: currentDivRef } = refService?.refs[state?.id as string] || {};
+    const { ref: parentDivRef } = refService.current?.refs[state?.parent as string] || {};
+    const { ref: currentDivRef } = refService.current?.refs[state?.id as string] || {};
 
     const dispatch = useEditorDispatch();
 
@@ -148,7 +150,7 @@ export function ReceivableCollectableForm(props: ReceivableCollectableFormProps)
                 isSelectorItem
                 id={collectableId}
                 activePath={activePath}
-                // onClick={handleRemove}
+            // onClick={handleRemove}
             />
             {parameters && (
                 <For<ReceivableCollectableParameters>
@@ -179,7 +181,7 @@ export function ReceivableCollectableForm(props: ReceivableCollectableFormProps)
 
                     <NumberDragPointerLockFor name={'angle'} min={0}>
                         <BlurEnterNumberInputFor name={'angle'} title={'angle'}
-                                                 placeholder={'angle'}></BlurEnterNumberInputFor>
+                            placeholder={'angle'}></BlurEnterNumberInputFor>
                     </NumberDragPointerLockFor>
                 </For>
             )}

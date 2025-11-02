@@ -95,10 +95,10 @@ export function ActiveDivFormContainer(props: ActiveDivFormContainerProps) {
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseOut}
         >
-            <KeyboardJSTrigger keyValue={'M'} onPress={handlePress} onRelease={handleRelease}/>
-            <KeyboardJSTrigger keyValue={'m'} onPress={handlePress} onRelease={handleRelease}/>
+            <KeyboardJSTrigger keyValue={'M'} onPress={handlePress} onRelease={handleRelease} />
+            <KeyboardJSTrigger keyValue={'m'} onPress={handlePress} onRelease={handleRelease} />
             {activeElementId && (
-                <DivForm id={activeElementId}/>
+                <DivForm id={activeElementId} />
             )}
         </div>
     );

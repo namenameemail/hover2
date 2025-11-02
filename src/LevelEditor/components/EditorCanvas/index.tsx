@@ -11,7 +11,7 @@ import { EditDiv } from "../EditDiv";
 import { refService } from "./refService";
 import { selectActiveDivId, selectIdsPathById, selectTreeRootId } from "../../store/currentProject/tree";
 import { selectEditorParams } from "../../store/currentProject/editorParams";
-import { DivRefProvider } from "../Preview/context/DivRefContext";
+import { DivRefProvider, useDivRefContext } from "../Preview/context/DivRefContext";
 
 export interface EditorCanvasProps {
 
@@ -24,12 +24,14 @@ export function EditorCanvas(props: EditorCanvasProps) {
     const rootId = useEditorSelector(selectTreeRootId);
     const editorParams = useEditorSelector(selectEditorParams);
 
+    const { refService } = useDivRefContext();
+
     return (
         <EditDiv
             id={rootId}
             isRoot
             className={cn({ [styles.hidden]: editorParams.view })}
-            getParentSize={refService.getDivSizeById(rootId)}
+            getParentSize={() => refService.current?.getDivSizeById(rootId) || [0, 0]}
             activePath={activePath}
         />
     );

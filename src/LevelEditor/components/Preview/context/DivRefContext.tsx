@@ -33,7 +33,7 @@ export function DivRefProvider(props: PropsWithChildren<DivRefProviderProps>) {
 
     const { children } = props;
 
-    const value = useMemo(() => ({
+    const value: DivRefContextValue = useMemo(() => ({
         refService
     }), [refService]);
 

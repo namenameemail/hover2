@@ -41,7 +41,8 @@ import { Vec2NumberUnitInputDragFor } from "../../../../components/inputs/Vec2Nu
 import { CollectableSelectFor } from "../../CollectableSelect";
 import { ViewDiv } from "../../ViewDiv";
 import { ReceivableCollectableForm } from "../ReceivableCollectableForm";
-import { useDivRefContext } from "../../Preview/context/DivRefContext";
+import { refService } from '../../EditorCanvas/refService';
+import { useDivRefContext } from '../../Preview/context/DivRefContext';
 
 export interface ReceivableFormProps {
     className?: string;
@@ -59,9 +60,10 @@ export function ReceivableForm(props: ReceivableFormProps) {
     const { className, id } = props;
     const rootId = useEditorSelector(selectTreeRootId);
 
-    const divRefContext = useDivRefContext();
-    const { refService: { current: refService } } = divRefContext;
-    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+
+
 
 
     const activeElementId = useEditorSelector(selectActiveDivId);
@@ -76,8 +78,8 @@ export function ReceivableForm(props: ReceivableFormProps) {
     const styleParameters = state?.styleParameters || {} as DivStyleParameters;
     const positionParameters = state?.positionParameters || {} as DivPositionParameters;
     const behaviourParameters = state?.behaviourParameters || {} as DivBehaviourParameters; // чето сделать с приведением
-    const { ref: parentDivRef } = refService?.refs[state?.parent as string] || {};
-    const { ref: currentDivRef } = refService?.refs[state?.id as string] || {};
+    const { ref: parentDivRef } = refService.current?.refs[state?.parent as string] || {};
+    const { ref: currentDivRef } = refService.current?.refs[state?.id as string] || {};
 
     const dispatch = useEditorDispatch();
 
@@ -149,11 +151,11 @@ export function ReceivableForm(props: ReceivableFormProps) {
     return (
         <div className={cn(className, styles.divFormContainer)}>
             <div className={styles.header}>receiver</div>
-            <CheckboxFor className={styles.checkbox} name={'isReceiver'} text={'receiver'}/>
+            <CheckboxFor className={styles.checkbox} name={'isReceiver'} text={'receiver'} />
             {
                 behaviourParameters.receiverParameters.receivableCollectables?.map((divId) => {
                     return (
-                        <ReceivableCollectableForm key={divId} collectableId={divId} id={id}/>
+                        <ReceivableCollectableForm key={divId} collectableId={divId} id={id} />
                     );
                 })
             }
@@ -164,7 +166,7 @@ export function ReceivableForm(props: ReceivableFormProps) {
                     className={cn(styles.divForm, styles.receiverForm)}
                 >
 
-                    <CollectableSelectFor onAdd={handleAdd} name={'receivableCollectables'}/>
+                    <CollectableSelectFor onAdd={handleAdd} name={'receivableCollectables'} />
 
                 </For>)}
         </div>

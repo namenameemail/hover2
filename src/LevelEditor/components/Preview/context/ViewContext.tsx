@@ -28,7 +28,6 @@ const initialState = {
 };
 
 export function ViewProvider(props: PropsWithChildren<ViewProviderProps>) {
-    const refService = useRef(new DivRefService());
 
     const { children } = props;
 
@@ -76,8 +75,7 @@ export function ViewProvider(props: PropsWithChildren<ViewProviderProps>) {
         onCollect,
         onReceive,
         onSetActiveCollectable,
-        refService
-    }), [refService, onCollect, onReceive, state]);
+    }), [onCollect, onReceive, state]);
 
     return (
         <ViewContext.Provider value={value}>{children}</ViewContext.Provider>

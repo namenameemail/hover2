@@ -21,7 +21,7 @@ export function Layout(props: LayoutProps) {
     const CurrentRegimeComponent = ComponentByRegime[currentRegime]
 
     return (
-        CurrentRegimeComponent && <CurrentRegimeComponent/>
+        CurrentRegimeComponent && <CurrentRegimeComponent />
     );
 }
 

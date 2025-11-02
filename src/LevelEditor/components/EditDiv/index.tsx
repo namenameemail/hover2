@@ -26,6 +26,7 @@ import { useDivStyles } from "./hooks/useDivStyles";
 import { ViewDiv } from "../ViewDiv";
 import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
 import { refService } from "../EditorCanvas/refService";
+import { useDivRefContext } from "../Preview/context/DivRefContext";
 
 
 export interface EditDivProps extends Omit<React.HTMLProps<HTMLDivElement>, 'size'> {
@@ -61,11 +62,13 @@ export function EditDiv(props: EditDivProps) {
     const editorParams = useSelector(selectEditorParams);
     const state = useEditorSelector(selectDivById(id));
 
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
 
-    const [divRef, setDivRef] = useDivRefRegistration(refService, id, parentAngle);
+
+    const [divRef, setDivRef] = useDivRefRegistration(refService.current, id, parentAngle);
     const divStyles = useDivStyles(state.positionParameters, state.styleParameters, state.behaviourParameters, isRoot, isInventoryItem);
 
-    console.log(id, state, divStyles)
 
     const isActiveLeaf = id === activeElementId;
     const isActivePath = isRoot ? true : activePath.includes(id);
@@ -74,7 +77,6 @@ export function EditDiv(props: EditDivProps) {
     const opacity = isInactiveStart ? editorParams.inactivePathOpacity : 1;
 
 
-    const getRootSize = refService.getDivSizeById(rootId);
 
     const getSize = useCallback(() => {
         const rootSize: Vec = getRootSize();
@@ -112,6 +114,7 @@ export function EditDiv(props: EditDivProps) {
             }}
             onMouseDown={handleMouseDown}
         >
+
             {!isRoot && !isInventoryItem && (<>
                 <Vec2NumberUnitDrag
                     name={'size'}
@@ -181,9 +184,9 @@ export function EditDiv(props: EditDivProps) {
                 </ChildrenForm>
                 {state.behaviourParameters.receiverParameters.receivableCollectables.map(divId => {
                     return (
-                        
-                        
-                        
+
+
+
                         <ViewDiv
                             isReceivedDiv
                             id={divId}
@@ -193,10 +196,10 @@ export function EditDiv(props: EditDivProps) {
                     )
                 })}
             </div>
-            {isRoot && (
+            {/* {isRoot && (
                 <Inventory
-                    activePath={activePath}/>
-            )}
+                    activePath={activePath} />
+            )} */}
         </div>
     );
 }

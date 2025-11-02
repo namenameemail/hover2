@@ -10,6 +10,7 @@ import {
 import { useEditorSelector } from "../../../store";
 import { selectFonts, selectImages } from "../../../store/currentProject/assets";
 import { selectTreeRootId } from "../../../store/currentProject/tree";
+import { refService } from "../../EditorCanvas/refService";
 import { useDivRefContext } from "../../Preview/context/DivRefContext";
 
 export const useDivStyles = (positionParameters: DivPositionParameters, styleParameters: DivStyleParameters, behaviourParameters: DivBehaviourParameters, isRoot?: boolean, isInventoryItem?: boolean): DivStyles | null => {
@@ -17,29 +18,31 @@ export const useDivStyles = (positionParameters: DivPositionParameters, stylePar
     const rootId = useEditorSelector(selectTreeRootId);
     const images = useEditorSelector(selectImages);
     const fonts = useEditorSelector(selectFonts);
-    const divRefContext = useDivRefContext();
-    const { refService: { current: refService } } = divRefContext;
-    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+
 
 
     const [divStyles, setDivStyles] = useState<DivStyles | null>(null);
 
     const resizeHandler = useCallback(() => {
 
-        const rootSize: Vec = getRootSize();
+        const rootSize = getRootSize();
 
-        setDivStyles(getStyles({
-            styleParameters,
-            positionParameters,
-            behaviourParameters,
+        if (rootSize)
+            setDivStyles(getStyles({
+                styleParameters,
+                positionParameters,
+                behaviourParameters,
 
-            isBlendActive: true,
-            images,
-            fonts,
-            rootSize,
-            isRoot,
-            isInventoryItem
-        }));
+                isBlendActive: true,
+                images,
+                fonts,
+                rootSize,
+                isRoot,
+                isInventoryItem
+            }));
     }, [styleParameters, positionParameters,
         behaviourParameters, images, isRoot, isInventoryItem]);
 

@@ -6,6 +6,7 @@ import { getStyles } from "./configureStyles";
 import { selectImages } from "../../store/currentProject/assets";
 import { useEditorDispatch, useEditorSelector } from "../../store";
 import { selectActiveDivId, selectDivById } from "../../store/currentProject/tree";
+import { useDivStyles } from '../EditDiv/hooks/useDivStyles';
 
 export interface DivTreeNodeProps {
     id: string;
@@ -41,21 +42,34 @@ export function DivTreeNode(props: DivTreeNodeProps) {
     const haveChildren = !!state?.children.length;
 
 
+    const divStyles = useDivStyles(state.positionParameters, state.styleParameters, state.behaviourParameters, isRoot, false);
+
     const nodeStyles: CSSProperties = useMemo(() => {
-        return state?.styleParameters ? getStyles(state?.styleParameters, images).main : {};
+        return state?.styleParameters ? getStyles(state.positionParameters, state?.styleParameters, images).main : {};
     }, [state, images]);
+
+
+
     return (
         <div className={cn(styles.divTreeNodeContainer, { [styles.isActiveLeaf]: isActiveLeaf }, className)}>
             {/*{path}*/}
             <div
-                className={cn(styles.outlineBorder, { [styles.activeOutlineBorder]: isActiveLeaf })}>
+                className={cn(styles.outlineBorder, { [styles.activeOutlineBorder]: isActiveLeaf })}
+                style={{
+                    height: nodeStyles.height
+                }}
+            >
                 {/*{isActiveLeaf && <div className={styles.pointerText}>*/}
 
                 {/*</div>}*/}
             </div>
             <div
                 onClick={handleNodeClick}
-                className={cn(styles.pointer, { [styles.activePointer]: isActiveLeaf })}>
+                className={cn(styles.pointer, { [styles.activePointer]: isActiveLeaf })}
+                style={{
+                    height: nodeStyles.height
+                }}
+            >
                 {/*{isActiveLeaf && <div className={styles.pointerText}>*/}
 
                 {/*</div>}*/}
@@ -63,6 +77,9 @@ export function DivTreeNode(props: DivTreeNodeProps) {
             </div>
             <div
                 className={styles.divTreeNode}
+                style={{
+                    height: nodeStyles.height
+                }}
 
 
             >
@@ -72,7 +89,7 @@ export function DivTreeNode(props: DivTreeNodeProps) {
                     {/*{'_________'}*/}
                 </div>
 
-                <div  style={nodeStyles}>
+                <div style={nodeStyles}>
 
                 </div>
                 {/*{haveChildren && !hideChildren && (<button onClick={handleToggleIsOpen}>{!isOpen ? '>' : '^'}</button>)}*/}

@@ -78,7 +78,7 @@ export function TemplateRegime(props: TreeRegimeProps) {
                             value={editorParams}
                             onChange={(value: EditorParams) => dispatch(setEditorParams(value))}
                         >
-                            <CheckboxFor name="showInactivePath" text="show inactive path [i]"/>
+                            <CheckboxFor name="showInactivePath" text="show inactive path [i]" />
 
                             <BlurEnterNumberInputFor
                                 className={styles.opacity}
@@ -95,26 +95,26 @@ export function TemplateRegime(props: TreeRegimeProps) {
                             value={editorParams}
                             onChange={(value: EditorParams) => dispatch(setEditorParams(value))}
                         >
-                            <CheckboxFor name="view" text={'preview [p]'}/>
-                            <CheckboxFor name="openActivePath" text="open active path [o]"/>
+                            <CheckboxFor name="view" text={'preview [p]'} />
+                            <CheckboxFor name="openActivePath" text="open active path [o]" />
                         </For>
                     </div>
                     <div className={styles.block}>
-                        <ImageBrowser/>
-                        <FontBrowser/>
+                        <ImageBrowser />
+                        <FontBrowser />
                     </div>
                     <div className={styles.block}>
-                        <Export/>
+                        <Export />
                     </div>
                 </div>
                 <div className={styles.firstRowRight}>
                     {/*<Brushes/>*/}
-                    <RegimeSelect/>
+                    <RegimeSelect />
                 </div>
             </div>
             <div className={styles.secondRow}>
                 <div className={styles.editorViewport}>
-                    <EditorCanvas/>
+                    <EditorCanvas />
                     {/*<EditDiv*/}
                     {/*    id={rootId}*/}
                     {/*    isRoot*/}
@@ -125,18 +125,17 @@ export function TemplateRegime(props: TreeRegimeProps) {
 
                     {editorParams.view && (
                         <div className={styles.view}>
-                            <Preview/>
+                            <Preview />
                         </div>
                     )}
 
                 </div>
                 <div className={styles.rightColumn}>
-
-                    <DivForm className={styles.divForm} id={activeElementId || rootId}/>
-                    <DivTree className={styles.divTree}/>
+                    <DivForm className={styles.divForm} id={activeElementId || rootId} />
+                    <DivTree className={styles.divTree} />
                 </div>
 
-                <ActiveDivFormContainer/>
+                <ActiveDivFormContainer />
             </div>
         </div>
     );

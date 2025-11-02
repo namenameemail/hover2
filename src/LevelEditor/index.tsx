@@ -8,19 +8,19 @@ export interface LevelEditorProps { }
 
 export const LevelEditor = (
     function (
-        LevelEditor: React.ComponentType<LevelEditorProps>
+        EditorComponent: React.ComponentType<LevelEditorProps>
     ) {
         return (props: LevelEditorProps) => (
             <DivRefProvider>
                 <StoreProvider store={store}>
-                    <LevelEditor {...props} />
+                    <EditorComponent {...props} />
                     <ProjectManager />
                 </StoreProvider>
             </DivRefProvider>
         );
     }
 )(
-    function (props: LevelEditorProps) {
+    function EditorComponent(props: LevelEditorProps) {
         return <Layout />;
     }
 );

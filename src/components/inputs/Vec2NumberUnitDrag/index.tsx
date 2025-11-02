@@ -75,6 +75,8 @@ export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
             [savedValue[1] + getValueChangeByUnit[yUnit || SizeUnit.px](getDist[direction](y, x), parentSize[1], rootSize), yUnit]
         ];
 
+        console.log(2222, savedValue[0], getDist[direction](x, y), parentSize[0], rootSize[0])
+
         onChange(
             min === undefined ? nextValue : [
                 [Math.max(min, nextValue[0][0]), xUnit],

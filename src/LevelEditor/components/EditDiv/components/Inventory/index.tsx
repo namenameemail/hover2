@@ -9,6 +9,7 @@ import { Div, DivId, SizeUnit, Vec } from "../../../../store/currentProject/tree
 import { useEditorDispatch, useEditorSelector } from "../../../../store";
 import { ViewDiv } from "../../../ViewDiv";
 import { refService } from "../../../EditorCanvas/refService";
+import { useDivRefContext } from '../../../Preview/context/DivRefContext';
 
 export interface InventoryProps {
     className?: string;
@@ -18,7 +19,11 @@ export interface InventoryProps {
 export function Inventory(props: InventoryProps) {
 
     const rootId = useEditorSelector(selectTreeRootId);
-    const getRootSize = refService.getDivSizeById(rootId)
+
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+
+
 
     const dispatch = useEditorDispatch();
     const collectableIds = useSelector(selectCollectableIds);
