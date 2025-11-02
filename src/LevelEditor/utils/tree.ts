@@ -11,7 +11,7 @@ export const updateById = (elements: DivById, id: string, update: (state: Div) =
 export const deleteById = (elements: DivById, id: string) => {
 
     const iteration = (elements: DivById, id: DivId): DivById => {
-        const {[id]: deletedElement, ...newElements} = elements;
+        const { [id]: deletedElement, ...newElements } = elements;
 
 
         const parentElementId = deletedElement?.parent as string;

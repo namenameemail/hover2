@@ -96,7 +96,7 @@ export function ViewDiv(props: ViewDivProps) {
     const [divRef, setDivRef] = useDivRefRegistration(
         refService,
         id,
-    refService?.refs[id]?.parentAngle || 0//??    parentAngle
+        refService?.refs[id]?.parentAngle || 0//??    parentAngle
     );
 
     return (
