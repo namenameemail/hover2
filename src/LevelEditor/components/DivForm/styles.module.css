@@ -1,0 +1,55 @@
+
+.divForm > * {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    height: 20px;
+}
+
+.divForm > * > * {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+}
+.divForm input {
+    height: 20px;
+}
+.divForm div {
+    display: flex;
+}
+
+.divForm span {
+    display: flex;
+    height: 20px;
+}
+.divForm .header {
+    /*font-size: 14px;*/
+    /*opacity: 0.5;*/
+    /*border-top: 1px solid black;*/
+    margin-top: 6px;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+}
+.checkbox label {
+    display: flex;
+    align-items: center;
+}
+.checkbox input {
+    margin-left: 0;
+}
+
+.buttons {
+    margin-top: 12px;
+    display: flex;
+    width: auto;
+    align-items: flex-start;
+
+    justify-content: flex-start;
+}
+
+.path {
+    margin-bottom: 4px;
+}
