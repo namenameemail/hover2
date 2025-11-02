@@ -3,54 +3,38 @@ import cn from 'classnames';
 import { BlurEnterTextInput } from 'bbuutoonnss';
 import { File as FileInput, readImageFile, Button, saveJson } from 'bbuutoonnss';
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useEditorDispatch, useEditorSelector } from "../../store";
-import {
-    addFont,
-    addImage, removeFont,
-    removeImage,
-    selectFonts,
-    selectImages,
-    updateFonts,
-    updateImages
-} from "../../store/assets";
 import JSZip from "jszip";
 // @ts-ignore
 import { saveAs } from 'file-saver';
-import { AssetImage } from "../../store/assets/types";
-import { selectDivTreeRoot } from "../../store/divTree";
-import { DivState } from "../../store/divTree/types";
-import html from './index.html?raw';
-import { GameParams } from "../../store/gameParams/types";
-import { selectGameParams } from "../../store/gameParams";
-import { BlurEnterTextInputFor } from "../../../For";
-import { forField } from "../../../For/hoc/forField";
+import { forField } from "../../../components/For/hoc/forField";
+import { useReadAssets } from "../Assets/hooks/useReadAssets";
 
 export interface FontSelectProps {
     className?: string;
     name: string;
-    value: string;
+    value: number;
     title?: string;
     placeholder?: string;
-    onChange?: (value: string, name?: string) => void;
+    onChange?: (value: number, name?: string) => void;
 }
 
 export function FontSelect(props: FontSelectProps) {
 
-    const { className, onChange, value, name, title, placeholder } = props;
+    const { className, onChange, value, name, placeholder, title } = props;
 
     const [focused, setFocused] = useState(false);
     const [listFocused, setListFocused] = useState(false);
 
-    const dispatch = useEditorDispatch();
-    const fonts = useEditorSelector(selectFonts);
-
-    const handleTextChange = useCallback((value: string) => {
-        onChange?.(value, name);
-    }, [onChange, name]);
+    const { assets: fonts, selectedAsset } = useReadAssets('fonts', value);
 
 
-    const handleImageClick = useCallback((imageName: string) => {
-        onChange?.(imageName, name);
+    // const handleTextChange = useCallback((value: string) => {
+    //     onChange?.(value, name);
+    // }, [onChange, name]);
+
+
+    const handleFontClick = useCallback((id: number) => {
+        onChange?.(id, name);
     }, [onChange, name]);
 
     const handleFocus = useCallback(() => {
@@ -74,10 +58,10 @@ export function FontSelect(props: FontSelectProps) {
              onMouseLeave={handleLeave}
         >
             <BlurEnterTextInput
-                value={value}
+                value={selectedAsset?.name || ''}
                 changeOnEnter
                 resetOnBlur
-                onChange={handleTextChange}
+                onChange={() => {}}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 title={title}
@@ -87,9 +71,9 @@ export function FontSelect(props: FontSelectProps) {
                 <div
                     className={styles.fonts}
                 >
-                    {fonts.map(({ objectUrl, name, size }) => {
+                    {fonts.map(({ objectUrl, name, id, size }) => {
                         return (
-                            <div className={styles.font} key={name} onClick={() => handleImageClick(name)}>
+                            <div className={styles.font} key={name} onClick={() => handleFontClick(id)}>
                                 <div style={{ fontFamily: "'"+name+"'" }} className={styles.name}>{name}</div>
                             </div>
                         );
@@ -101,4 +85,4 @@ export function FontSelect(props: FontSelectProps) {
     );
 }
 
-export const FontSelectFor = forField<string, Omit<FontSelectProps, 'value' | 'onChange'>>(FontSelect);
+export const FontSelectFor = forField<number, Omit<FontSelectProps, 'value' | 'onChange'>>(FontSelect);

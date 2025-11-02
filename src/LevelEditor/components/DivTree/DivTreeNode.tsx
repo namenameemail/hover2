@@ -1,13 +1,11 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
-import { DivState } from "../../store/divTree/types";
 import { CSSProperties, useCallback, useMemo, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { selectActiveElementId, setActiveElement } from "../../store/activeElement";
+import { setActiveDiv } from "../../store/currentProject/tree";
 import { getStyles } from "./configureStyles";
-import { selectImages } from "../../store/assets";
-import { useEditorSelector } from "../../store";
-import { selectDivById } from "../../store/divTree";
+import { selectImages } from "../../store/currentProject/assets";
+import { useEditorDispatch, useEditorSelector } from "../../store";
+import { selectActiveDivId, selectDivById } from "../../store/currentProject/tree";
 
 export interface DivTreeNodeProps {
     id: string;
@@ -28,13 +26,13 @@ export function DivTreeNode(props: DivTreeNodeProps) {
 
     const path = `${parentPath ? (parentPath + '-') : ''}${nodeIndex !== undefined ? nodeIndex : ''}`;
 
-    const activeElementId = useSelector(selectActiveElementId);
-    const images = useSelector(selectImages);
+    const activeElementId = useEditorSelector(selectActiveDivId);
+    const images = useEditorSelector(selectImages);
     const isActiveLeaf = id === activeElementId;
 
-    const dispatch = useDispatch();
+    const dispatch = useEditorDispatch();
     const handleNodeClick = useCallback(() => {
-        dispatch(setActiveElement(id));
+        dispatch(setActiveDiv(id));
     }, [id]);
     const handleToggleIsOpen = useCallback(() => {
         setIsOpen(!isOpen);
@@ -44,7 +42,7 @@ export function DivTreeNode(props: DivTreeNodeProps) {
 
 
     const nodeStyles: CSSProperties = useMemo(() => {
-        return state?.parameters ? getStyles(state?.parameters, images).main : {};
+        return state?.styleParameters ? getStyles(state?.styleParameters, images).main : {};
     }, [state, images]);
     return (
         <div className={cn(styles.divTreeNodeContainer, { [styles.isActiveLeaf]: isActiveLeaf }, className)}>

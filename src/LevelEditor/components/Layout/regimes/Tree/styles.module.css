@@ -205,8 +205,8 @@
     height: 100%;
     max-height: 100%;
     /*border: 1px solid blue;*/
-    max-width: 350px;
-    width: 350px;
+    max-width: 650px;
+    width: 650px;
     flex: 0 0 100%;
     /*background: white;*/
     padding-left: 10px;
@@ -220,7 +220,7 @@
     max-height: 100%;
     overflow: scroll;
     box-sizing: border-box;
-    flex: 1 0 45%;
+    flex: 1 0 70%;
     padding-right: 10px;
     display: flex;
     flex-direction: column;
@@ -234,7 +234,7 @@
     height: 100%;
     overflow: scroll;
     box-sizing: border-box;
-    flex: 1 0 55%;
+    flex: 1 0 30%;
     padding-bottom: 20px;
     background: white;
     /*background: lightgray;*/

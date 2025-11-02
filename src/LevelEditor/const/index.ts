@@ -1,4 +1,4 @@
-import { InteractionEvent, SizeUnit } from "../store/divTree/types";
+import { InteractionEvent, SizeUnit } from "../store/currentProject/tree/types";
 
 export const blendModes = [
     'normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten',

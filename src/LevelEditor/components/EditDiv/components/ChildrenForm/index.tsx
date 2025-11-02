@@ -1,16 +1,17 @@
-import { DivState, ElementId, SizeUnit, Vec } from "../../../store/divTree/types";
+import { Div, DivId, DivStyleParameters, SizeUnit, Vec } from "../../../../store/currentProject/tree/types";
 import React, { CSSProperties, ReactNode, RefObject, useCallback, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { selectEditorParams } from "../../../store/editorParams";
-import { addChildren, selectDivTreeRootId } from "../../../store/divTree";
+import { selectEditorParams } from "../../../../store/currentProject/editorParams";
+import { addChildren, selectTreeRootId } from "../../../../store/currentProject/tree";
 import cn from "classnames";
-import styles from "../../../styles.module.css";
+import styles from "./styles.module.css";
 import { DragEvent, DragHandler, DragHandlerImperativeHandler, getRandomColor } from 'bbuutoonnss';
-import { setActiveElement } from "../../../store/activeElement";
-import { selectCurrentBrush } from "../../../store/brushes";
-import { getDivSizeById } from "../refService";
-import { getValueChangeByUnit } from "../../../../components/inputs/Vec2NumberUnitDrag";
-import { useEditorSelector } from "../../../store";
+import { setActiveDiv } from "../../../../store/currentProject/tree";
+// import { getDivSizeById } from "../../refService";
+import { getValueChangeByUnit } from "../../../../../components/inputs/Vec2NumberUnitDrag";
+import { useEditorDispatch, useEditorSelector } from "../../../../store";
+import { getInitialDivState } from "../../../../store/currentProject/tree/helpers/getInitialDivState";
+import { useDivRefContext } from "../../../Preview/context/DivRefContext";
 
 export interface ChildrenFormProps {
     isParentActivePath?: boolean;
@@ -18,7 +19,7 @@ export interface ChildrenFormProps {
     isParentInactiveStart?: boolean;
     className?: string;
 
-    parentId: ElementId;
+    parentId: DivId;
     parentAngle: number;
 
     children?: ReactNode;
@@ -28,12 +29,14 @@ export interface ChildrenFormProps {
 
 export function ChildrenForm(props: ChildrenFormProps) {
 
-    const rootId = useEditorSelector(selectDivTreeRootId);
-    const getRootSize = getDivSizeById(rootId)
+    const rootId = useEditorSelector(selectTreeRootId);
+    const divRefContext = useDivRefContext();
+    const { refService: { current: refService } } = divRefContext;
+    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
 
-    const editorParams = useSelector(selectEditorParams);
-    const currentBrush = useSelector(selectCurrentBrush);
-    const dispatch = useDispatch();
+
+    const editorParams = useEditorSelector(selectEditorParams);
+    const dispatch = useEditorDispatch();
 
     const dragHandlerRef = useRef<DragHandlerImperativeHandler>(null);
 
@@ -65,7 +68,7 @@ export function ChildrenForm(props: ChildrenFormProps) {
         if (isParentActiveLeaf) {
 
         } else {
-            dispatch(setActiveElement(parentId));
+            dispatch(setActiveDiv(parentId));
         }
     }, [parentId, isParentActiveLeaf]);
 
@@ -87,31 +90,48 @@ export function ChildrenForm(props: ChildrenFormProps) {
                 size[1] > 0 ? size[1] : -size[1]
             ];
             const {
-                startXUnit = SizeUnit.px,
-                startYUnit = SizeUnit.px,
-                sizeXUnit = SizeUnit.px,
-                sizeYUnit = SizeUnit.px,
-                color, randomColor, borderColor, borderStyle = 'solid', borderWidth = [0, SizeUnit.px], ...restParams
-            } = currentBrush.brushStyleParameters || {};
+                color = '',
+                // randomColor = false,
+                borderColor = '',
+                borderStyle = 'solid',
+                borderWidth = [0, SizeUnit.px],
+                ...restParams
+            } = {} as DivStyleParameters;
+
+            // const {
+            //     startXUnit = SizeUnit.px,
+            //     startYUnit = SizeUnit.px,
+            //     sizeXUnit = SizeUnit.px,
+            //     sizeYUnit = SizeUnit.px,
+            // } = {
+            //     startXUnit: sta
+            // }
 
             dispatch(addChildren({
                 id: parentId,
                 divState: {
-                    parameters: {
+                    ...getInitialDivState(),
+                    positionParameters: {
                         startPoint: [
-                            [getValueChangeByUnit[sizeXUnit || SizeUnit.px](absoluteStartPoint[0], parentSize[0], rootSize), startXUnit || SizeUnit.px],
-                            [getValueChangeByUnit[sizeYUnit || SizeUnit.px](absoluteStartPoint[1], parentSize[1], rootSize), startYUnit || SizeUnit.px],
+                            [getValueChangeByUnit[SizeUnit.pc](absoluteStartPoint[0], parentSize[0], rootSize), SizeUnit.pc],
+                            [getValueChangeByUnit[SizeUnit.pc](absoluteStartPoint[1], parentSize[1], rootSize), SizeUnit.pc],
                         ],
                         size: [
-                            [getValueChangeByUnit[sizeXUnit || SizeUnit.px](absoluteSize[0], parentSize[0], rootSize), sizeXUnit || SizeUnit.px],
-                            [getValueChangeByUnit[sizeYUnit || SizeUnit.px](absoluteSize[1], parentSize[1], rootSize), sizeYUnit || SizeUnit.px],
+                            [getValueChangeByUnit[SizeUnit.pc](absoluteSize[0], parentSize[0], rootSize), SizeUnit.pc],
+                            [getValueChangeByUnit[SizeUnit.pc](absoluteSize[1], parentSize[1], rootSize), SizeUnit.pc],
                         ],
+                        // startPoint: [
+                        //     [getValueChangeByUnit[startXUnit || SizeUnit.px](absoluteStartPoint[0], parentSize[0], rootSize), startXUnit || SizeUnit.px],
+                        //     [getValueChangeByUnit[startYUnit || SizeUnit.px](absoluteStartPoint[1], parentSize[1], rootSize), startYUnit || SizeUnit.px],
+                        // ],
+                        // size: [
+                        //     [getValueChangeByUnit[sizeXUnit || SizeUnit.px](absoluteSize[0], parentSize[0], rootSize), sizeXUnit || SizeUnit.px],
+                        //     [getValueChangeByUnit[sizeYUnit || SizeUnit.px](absoluteSize[1], parentSize[1], rootSize), sizeYUnit || SizeUnit.px],
+                        // ],
                         angle: 0,
-                        color: currentBrush.brushStyleParameters?.color || (currentBrush.brushStyleParameters?.randomColor && getRandomColor()) || '',
-                        startXUnit,
-                        startYUnit,
-                        sizeXUnit,
-                        sizeYUnit,
+                    },
+                    styleParameters: {
+                        color: '',
                         borderStyle,
                         borderWidth,
                         borderColor,
@@ -119,7 +139,8 @@ export function ChildrenForm(props: ChildrenFormProps) {
                         shadowXYOffset: [[0, SizeUnit.px], [0, SizeUnit.px]],
                         shadowBlur: [0, SizeUnit.px],
                         shadowSpread: [0, SizeUnit.px],
-                        shadowColor: color || (randomColor && getRandomColor()) || '',
+                        // shadowColor: color || (randomColor && getRandomColor()) || '',
+                        shadowColor: color || (true && getRandomColor()) || '',
                         ...restParams,
                     },
                     children: []

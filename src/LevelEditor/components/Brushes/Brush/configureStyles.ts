@@ -1,24 +1,24 @@
 import { CSSProperties } from "react";
-import { AssetImage } from "../../../store/assets/types";
-import { BrushStyleParameters } from "../../../store/brushes/types";
-import { SizeUnit } from "../../../store/divTree/types";
+import { Asset } from "../../../store/currentProject/assets/types";
+import { BrushStyleParameters } from "../../../store/currentProject/brushes/types";
+import { SizeUnit } from "../../../store/currentProject/tree/types";
 import { getNumberUnitCssValue, getVec2NumberUnitCssValue } from "../../../utils/css";
 
 export interface BrushStyles {
     main: CSSProperties,
 }
 
-export const getStyles = (state: BrushStyleParameters, images: AssetImage[]): BrushStyles => {
+export const getStyles = (state: BrushStyleParameters, images: Asset[]): BrushStyles => {
 
     const {
         color,
         shadowXYOffset = [[0, SizeUnit.px], [0, SizeUnit.px]],
-        backgroundImageName,
+        backgroundImageId,
         backgroundPosition,
         backgroundRepeat,
         backgroundSize,
     } = state;
-    const imageBG = backgroundImageName ? images.find(({ name }) => name === backgroundImageName)?.objectUrl || '' : '';
+    const imageBG = backgroundImageId ? images.find(({ id }) => id === backgroundImageId)?.objectUrl || '' : '';
 
 
     const main = {
@@ -28,7 +28,7 @@ export const getStyles = (state: BrushStyleParameters, images: AssetImage[]): Br
 
         // border: '1px solid red',
         boxSizing: 'border-box',
-        borderWidth: Math.min(8,state.borderWidth?.[0] || 0) + (state.borderWidth?.[1] || ''),
+        borderWidth: Math.min(8, state.borderWidth?.[0] || 0) + (state.borderWidth?.[1] || ''),
         borderRadius: state.borderRadius || 0,
         borderColor: state.borderColor || 'black',
         borderStyle: state.borderStyle || 'solid',

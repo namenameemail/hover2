@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useEditorDispatch, useEditorSelector } from "../../store";
 // @ts-ignore
 import { saveAs } from 'file-saver';
-import { newBrush, selectBrushes, selectCurrentBrushIndex, setCurrentBrush } from "../../store/brushes";
+import { newBrush, selectBrushes, selectCurrentBrushIndex, setCurrentBrush } from "../../store/currentProject/brushes";
 import { Brush } from "./Brush";
 
 export interface BrushesProps {

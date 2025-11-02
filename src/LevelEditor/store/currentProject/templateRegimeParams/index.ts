@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { TemplateRegimeParams } from "./types";
-import { EditorState } from "../index";
+import { AppState } from "../../types";
 
 const initialState: TemplateRegimeParams = {
     showInactivePath: false,
@@ -23,4 +23,4 @@ export const {
     setTemplateRegimeParams
 } = templateRegimeParamsSlice.actions;
 
-export const selectTemplateRegimeParams = (state: EditorState) => state.currentProject.editorParams;
+export const selectTemplateRegimeParams = (state: AppState) => state.currentProject.editorParams;

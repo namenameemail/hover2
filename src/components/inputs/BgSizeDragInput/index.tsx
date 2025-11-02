@@ -5,7 +5,7 @@ import {
     BlurEnterTextInput,
     DragHandler,
 } from "bbuutoonnss";
-import { NumberUnit, SizeUnit, Vec, Vec2NumberUnit } from "../../LevelEditor/store/divTree/types";
+import { NumberUnit, SizeUnit, Vec, Vec2NumberUnit } from "../../../LevelEditor/store/currentProject/tree/types";
 import { forField } from "../../For/hoc/forField";
 
 
@@ -17,7 +17,7 @@ export enum Direction {
 
 }
 
-export interface Vec2NumberUnitDragProps {
+export interface BgSizeDragInputProps {
     value: Vec2NumberUnit;
     onChange: (value: Vec2NumberUnit, name?: string, isIntermediate?: boolean) => void;
     name: string;
@@ -91,7 +91,7 @@ const getUnitChange: { [key: string]: (size: number, parentSize: number, viewSiz
     ['vh-vw']: (size: number, parentSize: number, viewSize: Vec) => (size / 100 * viewSize[1] / viewSize[0] * 100),
 };
 
-export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
+export function BgSizeDragInput(props: BgSizeDragInputProps) {
 
     const {
         value, onChange,
@@ -182,4 +182,4 @@ export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
     );
 }
 
-export const Vec2NumberUnitDragFor = forField<Vec2NumberUnit, Omit<Vec2NumberUnitDragProps, 'value' | 'onChange'>>(Vec2NumberUnitDrag);
+export const BgSizeDragInputFor = forField<Vec2NumberUnit, Omit<BgSizeDragInputProps, 'value' | 'onChange'>>(BgSizeDragInput);

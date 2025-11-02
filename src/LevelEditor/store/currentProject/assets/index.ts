@@ -1,11 +1,11 @@
 import { AnyAction, createSlice, PayloadAction, ThunkAction } from "@reduxjs/toolkit";
-import { Asset, Assets } from "./types";
-import { AppState } from "../index";
+import { Asset, Assets, AssetType } from "./types";
+import { AppState } from "../../types";
 // @ts-ignore
 import { v4 as uuidv4 } from 'uuid';
-import { DBImage, deleteImage, getImages, putImage } from "./db/images";
-import { DBFont, deleteFont, getFonts, putFont } from "./db/fonts";
-import { imagesStore } from "../../services/db/stores/assets";
+import { fontsStore, imagesStore } from "../../../services/db/stores/assets";
+import { AssetDbItem } from "../../../services/db/helpers/createAssetsStore";
+import { Tree } from "../tree/types";
 
 
 const initialState: Assets = {
@@ -14,101 +14,105 @@ const initialState: Assets = {
 };
 
 
+export const storeByAssetType = {
+    images: imagesStore,
+    fonts: fontsStore,
+};
+
 export const assetsSlice = createSlice({
     name: 'assets',
     initialState,
     reducers: {
-        setImages: (state: Assets, action: PayloadAction<Asset[]>) => {
-            state.images = action.payload;
+        setAssetsState: (state: Assets, action: PayloadAction<Assets>) => {
+            state = action.payload;
         },
-        setFonts: (state: Assets, action: PayloadAction<Asset[]>) => {
-            state.fonts = action.payload;
+        setAssets: (state: Assets, action: PayloadAction<{ assets: Asset[], assetType: AssetType }>) => {
+            const { assetType, assets } = action.payload;
+            state[assetType] = assets;
+
+            switch (assetType) {
+                case 'fonts':
+                    assets.forEach(({ name, objectUrl }) => {
+                        const fontFace = new FontFace(name, 'url(' + objectUrl + ')');
+                        fontFace.load();
+                        fontFace.loaded
+                            .then((e) => {
+                                document.fonts.add(fontFace);
+                            })
+                            .catch((e) => console.log(e));
+                    });
+                    break;
+
+            }
         },
     },
 });
+export const { setAssetsState } = assetsSlice.actions;
+export const selectImages = (state: AppState) => state.currentProject.assets.images;
+export const selectFonts = (state: AppState) => state.currentProject.assets.fonts;
 
-export const selectImages = (state: AppState) => state.assets.images;
-export const selectFonts = (state: AppState) => state.assets.fonts;
-
-export const addImage = ({ data }: {
-    data: {
-        blob: Blob
-        name: string
-        size: number
+export const addAsset = (
+    assetType: AssetType,
+    { data }: {
+        data: {
+            blob: Blob
+            name: string
+            size: number
+        }
     }
-}): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
+): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
 
-    await putImage(data);
+    const projectId = getState().currentProjectId;
 
-    dispatch(updateImages());
+    if (projectId) {
+        await storeByAssetType[assetType].put({ ...data, projectId });
+
+        dispatch(updateAssets(assetType));
+    }
+};
+export const removeAsset = (assetType: AssetType, id: number): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
+
+    await storeByAssetType[assetType].remove(id);
+
+    dispatch(updateAssets(assetType));
 
 };
-export const removeImage = (name: string): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
 
-    await deleteImage(name);
+export const updateAssets = (assetType: AssetType): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
+    let state = getState();
 
-    dispatch(updateImages());
+    const currentProjectId = state.currentProjectId
 
-};
-
-export const updateImages = (): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
+    if (!currentProjectId) {
+        return;
+    }
 
     //revoke old urls
-    const oldAssetImages: Asset[] = getState().assets.images;
+    const oldAssetImages: Asset[] = state.currentProject.assets.images;
     oldAssetImages.forEach(({ objectUrl }) => URL.revokeObjectURL(objectUrl));
 
-    const images: DBImage[] = await imagesStore.getAll();
-    dispatch(assetsSlice.actions.setImages(images.map(({ blob, name, size }) => ({
-            name, size, objectUrl: URL.createObjectURL(blob)
-        })))
+    const assets: AssetDbItem[] = await storeByAssetType[assetType].getAll(currentProjectId);
+
+    dispatch(
+        assetsSlice.actions.setAssets(
+            {
+                assetType,
+                assets: assets.map(
+                    ({ id, blob, name, size }) => ({
+                        id,
+                        name,
+                        size,
+                        objectUrl: URL.createObjectURL(blob)
+                    })
+                )
+            }
+        )
     );
 };
 
-
-export const addFont = ({ data }: {
-    data: {
-        blob: Blob
-        name: string
-        size: number
-    }
-}): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
-
-    await putFont(data);
-
-    dispatch(updateFonts());
-
-};
-export const removeFont = (name: string): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
-
-    await deleteFont(name);
-
-    dispatch(updateFonts());
-
+export const updateAllAssets = (): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
+    ['images', 'fonts'].forEach((type) => {
+        dispatch(updateAssets(type as AssetType))
+    })
 };
 
-export const updateFonts = (): ThunkAction<void, AppState, unknown, AnyAction> => async (dispatch, getState) => {
-
-    //revoke old urls
-    const oldAssetFonts: AssetFont[] = getState().assets.images;
-    oldAssetFonts.forEach(({ objectUrl }) => URL.revokeObjectURL(objectUrl));
-
-    const fonts: DBFont[] = await getFonts();
-    dispatch(assetsSlice.actions.setFonts(
-        fonts.map(({ blob, name, size }) => {
-            const asset = {
-                name, size, objectUrl: URL.createObjectURL(blob)
-            };
-
-            const fontFace = new FontFace(name, 'url('+asset.objectUrl+')');
-            // console.log(fontFace)
-            fontFace.load()
-            fontFace.loaded
-                .then((e) => {
-
-                    document.fonts.add(fontFace);
-                })
-                .catch((e) => console.log(444, e));
-            return asset;
-        })
-    ));
-};

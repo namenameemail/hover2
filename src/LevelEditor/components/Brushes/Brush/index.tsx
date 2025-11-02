@@ -1,21 +1,21 @@
 import styles from '../styles.module.css';
 import cn from 'classnames';
-import { BrushState, BrushStyleParameters } from "../../../store/brushes/types";
+import { BrushState, BrushStyleParameters } from "../../../store/currentProject/brushes/types";
 import React, { useCallback, useMemo } from "react";
 import { useEditorDispatch, useEditorSelector } from "../../../store";
-import { selectIsEditing, toggleEditorOpen, updateBrushStyleParameters } from "../../../store/brushes";
+import { selectIsEditing, toggleEditorOpen, updateBrushStyleParameters } from "../../../store/currentProject/brushes";
 import {
     BlurEnterNumberInputFor,
     BlurEnterTextInputFor, CheckboxFor,
     For,
     NumberDragPointerLockFor,
-} from "../../../../For";
-import { SelectArrayFor } from "../../../../For/components/SelectArrayFor";
+} from "../../../../components/For";
+import { SelectArrayFor } from "../../../../components/For/components/SelectArrayFor";
 import { blendModes, borderTypes, sizeUnits } from "../../../const";
 import { ImageSelectFor } from "../../ImageSelect";
 import { FontSelectFor } from "../../FontSelect";
 import { getStyles } from "./configureStyles";
-import { selectImages } from "../../../store/assets";
+import { selectImages } from "../../../store/currentProject/assets";
 
 
 export interface BrushProps {
@@ -94,7 +94,7 @@ export function Brush(props: BrushProps) {
                                            placeholder={'background repeat'}></BlurEnterTextInputFor>
                     <BlurEnterTextInputFor name={'backgroundSize'} title={'background size'}
                                            placeholder={'background size'}></BlurEnterTextInputFor>
-                    <ImageSelectFor name={'backgroundImageName'} placeholder={'background image'} title={'background image'}/>
+                    <ImageSelectFor name={'backgroundImageId'} placeholder={'background image'} title={'background image'}/>
 
 
                     <div className={styles.header}>border</div>
@@ -148,7 +148,7 @@ export function Brush(props: BrushProps) {
                     <BlurEnterTextInputFor
                         name={'fontSize'} placeholder={'font size'}
                         title={'font size'}></BlurEnterTextInputFor>
-                    <FontSelectFor className={styles.fontSelector} name={'font'} title={'font'} placeholder={'font'}/>
+                    <FontSelectFor className={styles.fontSelector} name={'fontId'} title={'font'} placeholder={'font'}/>
                     <BlurEnterTextInputFor
                         name={'textColour'} placeholder={'text color'} title={'text color'}/>
 

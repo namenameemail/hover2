@@ -6,19 +6,19 @@ import { useEditorSelector } from "../../store";
 import {
     selectFonts,
     selectImages,
-} from "../../store/assets";
+} from "../../store/currentProject/assets";
 import JSZip from "jszip";
 // @ts-ignore
 import { saveAs } from 'file-saver';
-import { AssetFont, AssetImage } from "../../store/assets/types";
-import { selectDivTreeRoot } from "../../store/divTree";
-import { DivState } from "../../store/divTree/types";
+import { AssetFont, AssetImage } from "../../store/currentProject/assets/types";
+import { selectTreeRoot } from "../../store/currentProject/tree";
+import { Div } from "../../store/currentProject/tree/types";
 import html from './index.html?raw';
-import { GameParams } from "../../store/gameParams/types";
-import { selectGameParams } from "../../store/gameParams";
-import { For } from "../../../For";
+import { GameParams } from "../../store/currentProject/gameParams/types";
+import { selectGameParams } from "../../store/currentProject/gameParams";
+import { For } from "../../../components/For";
 import { useClickOutside } from "bbuutoonnss";
-import { TextInputFor } from "../../../For/components/TextInputFor";
+import { TextInputFor } from "../../../components/For/components/TextInputFor";
 import { ImageSelect } from "../ImageSelect";
 
 export interface ExportProps {
@@ -32,7 +32,7 @@ const replace = (html: string, subString1: string, subString2: string) => {
     return text;
 };
 
-async function downloadTestZip(filename: string, title: string, images: AssetImage[], fonts: AssetFont[], root: DivState, gameParams: GameParams) {
+async function downloadTestZip(filename: string, title: string, images: AssetImage[], fonts: AssetFont[], root: Div, gameParams: GameParams) {
     const zip = new JSZip();
 
     const canvasElement = document.createElement('canvas');
@@ -44,7 +44,7 @@ async function downloadTestZip(filename: string, title: string, images: AssetIma
         canvasElement.width = imageElement.width;
         canvasElement.height = imageElement.height;
         ctx?.drawImage(imageElement, 0, 0, imageElement.width, imageElement.height);
-        img?.file(assetImage.name.toString(), new Promise(res => canvasElement.toBlob(res)));
+        img?.file(assetImage.name.toString(), new Promise<Blob>(res => canvasElement.toBlob((blob) => blob && res(blob))));
     });
     await Promise.all(fonts.map(async (assetFont) => {
         const fontsFolder = zip.folder("site/fonts");
@@ -87,7 +87,7 @@ export function Export(props: ExportProps) {
 
     const [formState, setFormState] = useState<ExportParams>({ fileName: '', title: '', favicon: '' });
 
-    const root = useEditorSelector(selectDivTreeRoot);
+    const root = useEditorSelector(selectTreeRoot);
     const gameParams = useEditorSelector(selectGameParams);
     const images = useEditorSelector(selectImages);
     const fonts = useEditorSelector(selectFonts);
@@ -103,7 +103,7 @@ export function Export(props: ExportProps) {
     }, 'mouseup');
 
     const onDownloadZip = useCallback(() => {
-        downloadTestZip(formState.fileName, formState.title, images, fonts, root, gameParams);
+        root && downloadTestZip(formState.fileName, formState.title, images, fonts, root, gameParams);
     }, [formState, images, fonts, root, gameParams]);
 
 

@@ -1,28 +1,23 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { AppState } from "../../index";
-import { DivId } from "../tree/types";
+import { ProjectId } from "../projectsManager/types";
+import { AppState } from "../types";
 
-export type ActiveElementState = DivId | null;
+export type CurrentProjectIdState = ProjectId | null;
 
-export const activeElementSlice = createSlice<ActiveElementState, {
-    setActiveElement: (state: ActiveElementState, action: PayloadAction<DivId>) => ActiveElementState,
-    resetActivePath: (state: ActiveElementState) => ActiveElementState
+export const currentProjectIdSlice = createSlice<CurrentProjectIdState, {
+    setCurrentProjectId: (state: CurrentProjectIdState, action: PayloadAction<ProjectId>) => CurrentProjectIdState,
 }>({
-    name: 'activeElement',
+    name: 'currentProjectId',
     initialState: null,
     reducers: {
-        setActiveElement: (state: ActiveElementState, action: PayloadAction<ActiveElementState>) => {
+        setCurrentProjectId: (state, action) => {
             return action.payload;
-        },
-        resetActivePath: () => {
-            return null;
         },
     },
 });
 
 export const {
-    setActiveElement,
-    resetActivePath,
-} = activeElementSlice.actions;
+    setCurrentProjectId,
+} = currentProjectIdSlice.actions;
 
-export const selectActiveElementId = (state: AppState) => state.currentProject.activeElement;
+export const selectCurrentProjectId = (state: AppState) => state.currentProjectId;

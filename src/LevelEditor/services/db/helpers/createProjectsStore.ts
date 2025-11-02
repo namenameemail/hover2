@@ -1,23 +1,10 @@
-export type AssetStoreOptions = {
+import { Project } from "../../../store/projectsManager/types";
+
+export type ProjectStoreOptions = {
     name: string,
 }
 
-export type AssetDbItem = {
-    id: number
-    projectId: string
-    name: string;
-    blob: Blob
-    size: number
-}
-
-export type AssetNewItem = {
-    projectId: string
-    name: string;
-    blob: Blob
-    size: number
-}
-
-export function createAssetsStore<TItem extends AssetDbItem = AssetDbItem>(options: AssetStoreOptions) {
+export function createProjectsStore(options: ProjectStoreOptions) {
     const {
         name: storeName,
     } = options;
@@ -26,38 +13,33 @@ export function createAssetsStore<TItem extends AssetDbItem = AssetDbItem>(optio
     let bound: boolean;
     let db: IDBDatabase;
     let store: IDBObjectStore;
-    let projectIdIndex: IDBIndex;
 
 
     const bindStoreToDb = (_db: IDBDatabase) => {
         db = _db;
         store = db.transaction([storeName], "readwrite").objectStore(storeName);
 
-        projectIdIndex = store.index("projectId");
         bound = true
     };
+
     const updateObjectStore = (_db: IDBDatabase) => {
         db = _db;
-        store = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true })
+        store = db.createObjectStore(storeName, { keyPath: 'id' })
 
-        store.createIndex("projectId", "projectId", { unique: false });
-
-        projectIdIndex = store.index("projectId");
         bound = true
     };
 
-    const getAll = (projectId: string): Promise<TItem[]> => {
+    const getAll = (): Promise<Project[]> => {
         if (!bound) return Promise.reject(new Error('database not bound'));
 
         return new Promise((resolve, reject) => {
 
             const transaction = db.transaction([storeName], 'readonly');
 
-            const get = transaction.objectStore(storeName).index("projectId").getAll(projectId);
+            const get = transaction.objectStore(storeName).getAll();
 
             get.onsuccess = function (event) {
 
-                console.log(222, get.result)
                 resolve(get.result);
             };
             get.onerror = function (event) {
@@ -68,7 +50,7 @@ export function createAssetsStore<TItem extends AssetDbItem = AssetDbItem>(optio
 
     };
 
-    const put = (item: AssetNewItem) => {
+    const put = (item: Project) => {
         if (!bound) return Promise.reject(new Error('database not bound'));
 
         return new Promise((resolve, reject) => {
@@ -89,7 +71,7 @@ export function createAssetsStore<TItem extends AssetDbItem = AssetDbItem>(optio
 
     };
 
-    const remove = (id: number) => {
+    const remove = (id: string) => {
         if (!bound) return Promise.reject(new Error('database not bound'));
 
         return new Promise((resolve, reject) => {

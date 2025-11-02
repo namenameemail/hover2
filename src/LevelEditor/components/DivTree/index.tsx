@@ -1,7 +1,7 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
 import { useSelector } from "react-redux";
-import { selectDivTreeRoot, selectDivTreeRootId } from "../../store/divTree";
+import { selectTreeRoot, selectTreeRootId } from "../../store/currentProject/tree";
 import { DivTreeNode } from "./DivTreeNode";
 import { useEditorSelector } from "../../store";
 import { getDivSizeById } from "../EditDiv/refService";
@@ -12,7 +12,7 @@ export interface DivTreeProps {
 
 export function DivTree(props: DivTreeProps) {
 
-    const rootId = useEditorSelector(selectDivTreeRootId);
+    const rootId = useEditorSelector(selectTreeRootId);
 
     const { className } = props;
 

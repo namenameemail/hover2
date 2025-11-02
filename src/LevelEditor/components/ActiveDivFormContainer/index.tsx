@@ -2,9 +2,9 @@ import cn from 'classnames';
 import { DivForm } from "../DivForm/DivForm";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useEditorSelector } from "../../store";
-import { selectActiveElementId } from "../../store/activeElement";
 import { KeyboardJSTrigger } from "bbuutoonnss";
-import { Vec } from "../../store/divTree/types";
+import { Vec } from "../../store/currentProject/tree/types";
+import { selectActiveDivId } from "../../store/currentProject/tree";
 
 export interface ActiveDivFormContainerProps {
     className?: string;
@@ -14,7 +14,7 @@ export function ActiveDivFormContainer(props: ActiveDivFormContainerProps) {
 
     const { className } = props;
 
-    const activeElementId = useEditorSelector(selectActiveElementId);
+    const activeElementId = useEditorSelector(selectActiveDivId);
 
     const [isOpen, setIsOpen] = useState<null | Vec>(null);
     const [isIn, setIsIn] = useState<boolean>(false);

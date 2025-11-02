@@ -4,11 +4,10 @@ import { useSelector } from "react-redux";
 import { DivTreeNode } from "../../../DivTree/DivTreeNode";
 import { selectCollectableIds, selectTreeRootId } from "../../../../store/currentProject/tree";
 import React, { useCallback, useRef } from "react";
-import { EditDiv } from "../../index";
 import { Div, DivId, SizeUnit, Vec } from "../../../../store/currentProject/tree/types";
 import { useEditorDispatch, useEditorSelector } from "../../../../store";
-import { getDivSizeById } from "../../refService";
 import { ViewDiv } from "../../../ViewDiv";
+import { refServiceView } from "../../refService";
 
 export interface InventoryProps {
     className?: string;
@@ -18,7 +17,7 @@ export interface InventoryProps {
 export function Inventory(props: InventoryProps) {
 
     const rootId = useEditorSelector(selectTreeRootId);
-    const getRootSize = getDivSizeById(rootId)
+    const getRootSize = refServiceView.getDivSizeById(rootId)
 
     const dispatch = useEditorDispatch();
     const collectableIds = useSelector(selectCollectableIds);

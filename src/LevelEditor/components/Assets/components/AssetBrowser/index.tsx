@@ -54,7 +54,7 @@ export function AssetBrowser(props: AssetBrowserProps) {
             <div className={cn(styles.content)}>
                 <div>
                     <FileInput
-                        name={'imageBrowser1'}
+                        name={assetType + '-input'}
                         className={styles.fileInput}
                         onChange={handleFile}
                     >+</FileInput>

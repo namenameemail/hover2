@@ -1,30 +1,36 @@
-import React, { RefCallback, RefObject, useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback } from "react";
 import {
-    DivChildId,
-    DivParameters,
-    DivState,
-    ElementId,
+    DivStyleParameters,
+    Div,
+    DivId,
     SizeUnit,
     Vec,
     Vec2NumberUnit
-} from "../../store/divTree/types";
+} from "../../store/currentProject/tree/types";
 import { useSelector } from "react-redux";
-import { selectDivById, selectDivTreeRootId, updateDivParameters } from "../../store/divTree";
-import { selectEditorParams } from "../../store/editorParams";
-import { ChildrenForm } from "./ChildrenForm";
-import { selectActiveElementId } from "../../store/activeElement";
+import {
+    selectActiveDivId,
+    selectDivById,
+    selectTreeRootId, updateDivPositionParameters,
+    updateDivStyleParameters
+} from "../../store/currentProject/tree";
+import { selectEditorParams } from "../../store/currentProject/editorParams";
+import { ChildrenForm } from "./components/ChildrenForm";
 import { useEditorDispatch, useEditorSelector } from "../../store";
-import { DivStyles, getStyles } from "./configureStyles";
-import { selectImages } from "../../store/assets";
+import { DivStyles, getStyles } from "./helpers/configureStyles";
+import { selectImages } from "../../store/currentProject/assets";
 import styles from "./styles.module.css";
-import { getDivSizeById, refService } from "./refService";
-import { Inventory } from "./Inventory";
-import { Vec2NumberUnitDrag } from "../../../inputs/Vec2NumberUnitDrag";
+import { Inventory } from "./components/Inventory";
+import { Vec2NumberUnitDrag } from "../../../components/inputs/Vec2NumberUnitDrag";
+import { useDivStyles } from "./hooks/useDivStyles";
+import { ViewDiv } from "../ViewDiv";
+import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
+import { refService } from "../EditorCanvas/refService";
 
 
 export interface EditDivProps extends Omit<React.HTMLProps<HTMLDivElement>, 'size'> {
     id: string;
-    activePath: ElementId[]
+    activePath: DivId[];
     isRoot?: boolean;
     isInventoryItem?: boolean;
     parentAngle?: number;
@@ -35,9 +41,6 @@ export interface EditDivProps extends Omit<React.HTMLProps<HTMLDivElement>, 'siz
 }
 
 export function EditDiv(props: EditDivProps) {
-
-    const rootId = useEditorSelector(selectDivTreeRootId);
-    const getRootSize = getDivSizeById(rootId)
 
     const {
         id,
@@ -51,116 +54,55 @@ export function EditDiv(props: EditDivProps) {
         ...rest
     } = props;
 
-    console.log(2)
-    const state = useEditorSelector(selectDivById(id))
 
-
-    const divRef = useRef<HTMLDivElement | null>(null);
-
-    const setDivRef: RefCallback<HTMLDivElement> = useCallback((node) => {
-        divRef.current = node;
-        refService.registerRef(id, divRef, parentAngle);
-    }, [divRef, id, parentAngle]);
-
-    useEffect(() => {
-        refService.registerRef(id, divRef, parentAngle);
-        return () => {
-            refService.unregisterRef(id)
-        }
-    }, [divRef, id, parentAngle]);
-
-    const activeElementId = useSelector(selectActiveElementId);
     const dispatch = useEditorDispatch();
+    const rootId = useEditorSelector(selectTreeRootId);
+    const activeElementId = useEditorSelector(selectActiveDivId);
+    const editorParams = useSelector(selectEditorParams);
+    const state = useEditorSelector(selectDivById(id));
+
+
+    const [divRef, setDivRef] = useDivRefRegistration(refService, id, parentAngle);
+    const divStyles = useDivStyles(state.positionParameters, state.styleParameters, state.behaviourParameters, isRoot, isInventoryItem);
+
+    console.log(id, state, divStyles)
 
     const isActiveLeaf = id === activeElementId;
-    const isActivePath = isRoot
-        ? true
-        : activePath.includes(id);
+    const isActivePath = isRoot ? true : activePath.includes(id);
 
-    console.log(activePath.includes(id), activePath,id)
+    const isInactiveStart = isGrandParentActivePath && !isParentActivePath;
+    const opacity = isInactiveStart ? editorParams.inactivePathOpacity : 1;
 
-    const {
-        parameters: {
-            color, size, startPoint, angle, text,
-        },
-        children,
-    } = state;
+
+    const getRootSize = refService.getDivSizeById(rootId);
+
+    const getSize = useCallback(() => {
+        const rootSize: Vec = getRootSize();
+
+        const { borderWidth: parentBorderWidth = [0, SizeUnit.px] } = state.styleParameters || {};
+        const size: Vec = divRef?.current
+            ? [divRef.current.offsetWidth - 2 * parentBorderWidth[0], divRef.current.offsetHeight - 2 * parentBorderWidth[0]]
+            : rootSize;
+
+        return size;
+    }, [state, divRef]);
+
+    const handleDivVec2ParameterChange = useCallback((value: Vec2NumberUnit, name?: string, isIntermediate?: boolean) => {
+        name && dispatch(updateDivPositionParameters({
+            id,
+            params: {
+                ...state.positionParameters,
+                [name]: value
+            },
+            nohistory: isIntermediate
+        }));
+    }, [id, state]);
 
     const handleMouseDown = useCallback((e: React.MouseEvent) => {
 
         e.stopPropagation();
 
     }, []);
-
-
-    const editorParams = useSelector(selectEditorParams);
-
-
-    const isInactiveStart = isGrandParentActivePath && !isParentActivePath;
-
-    const opacity = isInactiveStart ? editorParams.inactivePathOpacity : 1;
-
-
-    const handleDivParamsChange = useCallback((divParams: DivParameters, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivParameters({ id, divParams, nohistory: isIntermediate }));
-    }, [id, state]);
-
-    const getSize = useCallback(() => {
-        const rootSize: Vec = getRootSize();
-
-        const { borderWidth: parentBorderWidth = [0, SizeUnit.px] } = state.parameters || {};
-        const parentSize: Vec = divRef?.current
-            ? [divRef.current.offsetWidth - 2 * parentBorderWidth[0], divRef.current.offsetHeight - 2 * parentBorderWidth[0]]
-            : rootSize;
-
-        return parentSize;
-    }, [state, divRef]);
-
-
-    const handleDivSizeChange = useCallback((value: Vec2NumberUnit, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivParameters({
-            id,
-            divParams: {
-                ...state.parameters,
-                size: value
-            },
-            nohistory: isIntermediate
-        }));
-    }, [id, state]);
-    const handleDivStartPointChange = useCallback((value: Vec2NumberUnit, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivParameters({
-            id,
-            divParams: {
-                ...state.parameters,
-                startPoint: value
-            },
-            nohistory: isIntermediate
-        }));
-    }, [id, state]);
-
-
-    const images = useEditorSelector(selectImages);
-    const [divStyles, setDivStyles] = useState<DivStyles | null>(null);
-
-    const resizeHandler = useCallback(() => {
-        const rootSize: Vec = getRootSize();
-        setDivStyles(getStyles({
-            state: state.parameters,
-            isBlendActive: true,
-            images,
-            rootSize,
-            isRoot,
-            isInventoryItem
-        }));
-    }, [state.parameters, images, isRoot, isInventoryItem]);
-
-    useEffect(() => {
-        resizeHandler();
-        window.addEventListener('resize', resizeHandler);
-        return () => {
-            window.removeEventListener('resize', resizeHandler);
-        };
-    }, [resizeHandler]);
 
     return (
         <div
@@ -175,8 +117,8 @@ export function EditDiv(props: EditDivProps) {
                     name={'size'}
                     className={styles.sizeHandler}
                     angle={parentAngle}
-                    value={state.parameters.size}
-                    onChange={handleDivSizeChange}
+                    value={state.positionParameters.size}
+                    onChange={handleDivVec2ParameterChange}
                     pointerLock={false}
                     getParentSize={getParentSize}
                     getRootSize={getRootSize}
@@ -185,8 +127,8 @@ export function EditDiv(props: EditDivProps) {
                     name={'startPoint'}
                     className={styles.posHandler}
                     angle={parentAngle}
-                    value={state.parameters.startPoint}
-                    onChange={handleDivStartPointChange}
+                    value={state.positionParameters.startPoint}
+                    onChange={handleDivVec2ParameterChange}
                     pointerLock={false}
                     getParentSize={getParentSize}
                     getRootSize={getRootSize}
@@ -205,31 +147,30 @@ export function EditDiv(props: EditDivProps) {
             >
                 <div
                     style={divStyles?.text}>
-                    {text}
+                    {state.styleParameters.text}
                 </div>
-                {/*{parentAngle}*/}
+
                 <ChildrenForm
                     parentRef={divRef}
                     isParentActiveLeaf={isActiveLeaf}
                     isParentActivePath={isActivePath}
                     isParentInactiveStart={isInactiveStart || false}
                     style={divStyles?.children}
-                    parentAngle={parentAngle + angle}
+                    parentAngle={parentAngle + state.positionParameters.angle}
                     parentId={id}
                 >
                     {isActivePath && <div style={divStyles?.borderMain}></div>}
                     {isActiveLeaf && <div style={divStyles?.borderLeaf}></div>}
                     {!isActivePath && !isActiveLeaf && <div style={divStyles?.borderInactive}></div>}
 
-                    {(isActivePath || editorParams.showInactivePath || state.parameters.isOpen) && (
-                        children.map((id, childIndex) => {
-
+                    {(isActivePath || editorParams.showInactivePath || state.behaviourParameters.isOpen) && (
+                        state.children.map((id, childIndex) => {
                             return (
                                 <EditDiv
                                     key={childIndex}
                                     id={id}
                                     activePath={activePath}
-                                    parentAngle={parentAngle + angle}
+                                    parentAngle={parentAngle + state.positionParameters.angle}
                                     isParentActivePath={isActivePath || false}
                                     isGrandParentActivePath={isParentActivePath || false}
                                     getParentSize={getSize}
@@ -238,18 +179,24 @@ export function EditDiv(props: EditDivProps) {
                         })
                     )}
                 </ChildrenForm>
-
+                {state.behaviourParameters.receiverParameters.receivableCollectables.map(divId => {
+                    return (
+                        
+                        
+                        
+                        <ViewDiv
+                            isReceivedDiv
+                            id={divId}
+                            activePath={activePath}
+                            receiveParameters={state.behaviourParameters.receiverParameters.receivableCollectablesParameters[divId]}
+                        />
+                    )
+                })}
             </div>
             {isRoot && (
                 <Inventory
                     activePath={activePath}/>
             )}
-            {/*{isActiveLeaf && (*/}
-            {/*    <DivForm*/}
-            {/*        className={styles.form}*/}
-            {/*        id={id}*/}
-            {/*    />*/}
-            {/*)}*/}
         </div>
     );
 }

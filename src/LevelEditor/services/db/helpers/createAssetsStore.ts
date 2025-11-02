@@ -1,66 +1,111 @@
-export type AssetDatabaseOptions = {
+export type AssetStoreOptions = {
     name: string,
-    db: IDBDatabase,
 }
 
-export function createAssetsDatabase<TItem>(options: AssetDatabaseOptions) {
+export type AssetDbItem = {
+    id: number
+    projectId: string
+    name: string;
+    blob: Blob
+    size: number
+}
+
+export type AssetNewItem = {
+    projectId: string
+    name: string;
+    blob: Blob
+    size: number
+}
+
+export function createAssetsStore<TItem extends AssetDbItem = AssetDbItem>(options: AssetStoreOptions) {
     const {
-        name: dbName,
-        db,
+        name: storeName,
     } = options;
 
 
-    db.createObjectStore(dbName, { keyPath: 'name' });
+    let bound: boolean;
+    let db: IDBDatabase;
+    let store: IDBObjectStore;
+    let projectIdIndex: IDBIndex;
 
-    const getAll = (): Promise<TItem[]> => {
+
+    const bindStoreToDb = (_db: IDBDatabase) => {
+        db = _db;
+        store = db.transaction([storeName], "readwrite").objectStore(storeName);
+
+        projectIdIndex = store.index("projectId");
+        bound = true
+    };
+    const updateObjectStore = (_db: IDBDatabase) => {
+        db = _db;
+        store = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true })
+
+        store.createIndex("projectId", "projectId", { unique: false });
+
+        projectIdIndex = store.index("projectId");
+        bound = true
+    };
+
+    const getAll = (projectId: string): Promise<TItem[]> => {
+        if (!bound) return Promise.reject(new Error('database not bound'));
+
         return new Promise((resolve, reject) => {
-            const transaction = db.transaction([dbName], 'readwrite');
-            const get = transaction.objectStore(dbName).getAll()
+
+            const transaction = db.transaction([storeName], 'readonly');
+
+            const get = transaction.objectStore(storeName).index("projectId").getAll(projectId);
+
             get.onsuccess = function (event) {
 
-                resolve(get.result)
+                console.log(222, get.result)
+                resolve(get.result);
             };
             get.onerror = function (event) {
 
-                reject(get.error)
+                reject(get.error);
             };
         });
 
-    }
+    };
 
-    const put = (item: TItem) => {
+    const put = (item: AssetNewItem) => {
+        if (!bound) return Promise.reject(new Error('database not bound'));
+
         return new Promise((resolve, reject) => {
-            const transaction = db.transaction(["fonts"], 'readwrite');
+            const transaction = db.transaction([storeName], 'readwrite');
 
-            const put = transaction.objectStore("fonts").put(item);
+            const put = transaction.objectStore(storeName).put(item);
 
             put.onsuccess = (event) => {
-                resolve(put.result)
-            }
+                console.log('222 put', item)
+                resolve(put.result);
+            };
 
             put.onerror = (event) => {
-                resolve(put.error)
+                reject(put.error);
 
-            }
-        })
+            };
+        });
 
     };
 
-    const remove = (name: string) => {
-        return new Promise((resolve, reject) => {
-            const transaction = db.transaction(["fonts"], 'readwrite');
+    const remove = (id: number) => {
+        if (!bound) return Promise.reject(new Error('database not bound'));
 
-            const request = transaction.objectStore("fonts").delete(name);
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([storeName], 'readwrite');
+
+            const request = transaction.objectStore(storeName).delete(id);
 
             request.onsuccess = (event) => {
-                resolve(request.result)
-            }
+                resolve(request.result);
+            };
 
             request.onerror = (event) => {
-                resolve(request.error)
+                reject(request.error);
 
-            }
-        })
+            };
+        });
 
     };
 
@@ -68,5 +113,7 @@ export function createAssetsDatabase<TItem>(options: AssetDatabaseOptions) {
         getAll,
         put,
         remove,
-    }
+        bindStoreToDb,
+        updateObjectStore,
+    };
 }

@@ -11,7 +11,7 @@ export interface ImageBrowserItemProps {
     onDelete: (asset: Asset) => void
 }
 
-export function ImageBrowserItem(props: ImageBrowserItemProps) {
+export function FontBrowserItem(props: ImageBrowserItemProps) {
 
     const { className, asset, onDelete } = props;
 
@@ -23,15 +23,11 @@ export function ImageBrowserItem(props: ImageBrowserItemProps) {
 
 
     return (
-        <div className={cn(className)}>
-            <div className={styles.image} key={name}>
-                <img src={objectUrl} width={30} height={30}/>
-                <div className={styles.imageName}>
-                    {name}
-                </div>
-                {/*<div>{size}</div>*/}
-                <button onClick={handleDelete}>del</button>
-            </div>
+        <div className={cn(styles.font, className)}>
+            <div className={styles.name} style={{ fontFamily: "'" + name + "'" }}>{name}</div>
+            {/*<div>{size}</div>*/}
+            <button onClick={handleDelete}>del
+            </button>
         </div>
     );
 }

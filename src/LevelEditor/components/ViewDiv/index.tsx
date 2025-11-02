@@ -1,20 +1,29 @@
-import React, { CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
-import { DivState, Vec } from "../../store/divTree/types";
-import { DivHover } from "../../../DivHover/DivHover";
-import { getStyles, DivStyles } from "./configureStyles";
+import React, { CSSProperties, RefObject, useCallback, useEffect, useMemo, useState } from "react";
+import { Div, DivId, ReceivableCollectableParameters, Vec } from "../../store/currentProject/tree/types";
+import { DivHover } from "../../../components/DivHover/DivHover";
+import { getStyles, DivStyles } from "./helpers/configureStyles";
 import { useEditorSelector } from "../../store";
-import { selectImages } from "../../store/assets";
-import { refService } from "../EditDiv/refService";
-import { selectActiveElementId } from "../../store/activeElement";
-import { selectDivById } from "../../store/divTree";
+import { selectFonts, selectImages } from "../../store/currentProject/assets";
+
+import { selectActiveDivId, selectDivById, selectIdsPathById } from "../../store/currentProject/tree";
+import { useViewContext, ViewContextValue } from "../Preview/context/ViewContext";
+import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
+import { DivRefService } from "../../services/divRefService";
+import { useDivRefContext } from "../Preview/context/DivRefContext";
 
 
 export interface ViewDivProps {
     id: string;
     path?: string;
     isRoot?: boolean;
+    isInventoryItem?: boolean;
+    isSelectorItem?: boolean;
+    isReceivedDiv?: boolean;
+    receiveParameters?: ReceivableCollectableParameters;
     openActivePath?: boolean;
-    onClick?: () => void;
+    onClick?: (id: string) => void;
+    activePath: DivId[];
+    cycledDivsIds?: DivId[];
 }
 
 export function ViewDiv(props: ViewDivProps) {
@@ -23,29 +32,58 @@ export function ViewDiv(props: ViewDivProps) {
         isRoot,
         path = '',
         openActivePath,
+        activePath,
+        isInventoryItem,
+        isSelectorItem,
+        isReceivedDiv,
+        receiveParameters,
+        onClick,
+        cycledDivsIds = [],
     } = props;
 
+    const divRefContext = useDivRefContext();
+    const viewContext = useViewContext();
 
-    console.log(3)
+    const isCycle = cycledDivsIds?.includes(id);
+
+    const { refService: { current: refService } } = divRefContext;
+
     const state = useEditorSelector(selectDivById(id));
 
-    const { parameters, children } = state;
+    const { styleParameters, children } = state;
 
     const images = useEditorSelector(selectImages);
-    const activeElementId = useEditorSelector(selectActiveElementId);
+    const fonts = useEditorSelector(selectFonts);
+    const activeElementId = useEditorSelector(selectActiveDivId);
+
+    const idPath = useEditorSelector(selectIdsPathById(id));
 
     const isActiveLeaf = id === activeElementId;
-    // todo открытие текущего
-    // const isActivePath = isRoot
-    //     ? true
-    //     : (!path || (path.length <= activePath.length && (activePath.startsWith(path))));
+    const isActivePath = isRoot ? true : activePath.includes(id);
 
     const [divStyles, setDivStyles] = useState<DivStyles | null>(null);
 
     const resizeHandler = useCallback(() => {
-        const rootSize: Vec = [refService.refs['']?.ref.current?.offsetWidth || 0, refService.refs['']?.ref.current?.offsetHeight || 0];
-        setDivStyles(getStyles(state.parameters, true, images, rootSize, isRoot));
-    }, [state.parameters, images, isRoot]);
+        const rootSize: Vec = [refService?.refs['']?.ref.current?.offsetWidth || 0, refService?.refs['']?.ref.current?.offsetHeight || 0];
+        setDivStyles(
+            getStyles(
+                {
+                    styleParameters: state.styleParameters,
+                    behaviourParameters: state.behaviourParameters,
+                    positionParameters: state.positionParameters,
+                    isBlendActive: true,
+                    images,
+                    fonts,
+                    rootSize,
+                    isRoot,
+                    isInventoryItem,
+                    isSelectorItem,
+                    isReceivedDiv,
+                    receiveParameters,
+                }
+            )
+        );
+    }, [state, images, fonts, isRoot, isInventoryItem, isSelectorItem, isReceivedDiv, receiveParameters]);
 
     useEffect(() => {
         resizeHandler();
@@ -55,41 +93,64 @@ export function ViewDiv(props: ViewDivProps) {
         };
     }, [resizeHandler]);
 
-    const style = useMemo(() => {
-        return {
-            ...(isRoot ? ({
-                position: 'relative',
-            }) : ({
-                position: 'absolute',
-            })),
-            ...divStyles?.main,
-        } as CSSProperties;
-    }, [divStyles, isRoot]);
-
+    const [divRef, setDivRef] = useDivRefRegistration(
+        refService,
+        id,
+    refService?.refs[id]?.parentAngle || 0//??    parentAngle
+    );
 
     return (
         <DivHover
-            // open={(openActivePath ? isActivePath : false) || parameters.isOpen}
-            open={parameters.isOpen}
-            style={style}
-            openEvent={parameters.openEvent}
-            closeEvent={parameters.closeEvent}
-            collectEvent={parameters.collectEvent}
-            stopClickPropagation={parameters.stopClickPropagation}
+            ref={setDivRef}
+            id={id}
+            open={(openActivePath ? isActivePath : false) || (state.behaviourParameters.isOpen && !isCycle)}
+            // open={state.behaviourParameters.isOpen}
+            style={divStyles?.main}
+            openEvent={state.behaviourParameters.openEvent}
+            closeEvent={state.behaviourParameters.closeEvent}
+            collectEvent={state.behaviourParameters.collectableParameters.collectEvent}
+            onCollect={viewContext.isActive ? (viewContext as ViewContextValue).onCollect : undefined}
+            isReceiving={viewContext.isActive && !!(viewContext as ViewContextValue).state.currentActiveCollectableId}
+            onReceive={viewContext.isActive ? (viewContext as ViewContextValue).onReceive : undefined}
+            stopClickPropagation={state.behaviourParameters.stopClickPropagation && !isSelectorItem}
+            onClick={onClick}
             path={path}
         >
             <div
                 style={divStyles?.text}
             >
-                {parameters.text}
+                {styleParameters.text}
             </div>
             {children.map((childId, childIndex) => {
                 return (
                     <ViewDiv
+                        cycledDivsIds={cycledDivsIds}
                         openActivePath={openActivePath}
+                        activePath={activePath}
                         key={childIndex}
                         id={childId}
                         path={path ? `${path}-${childIndex}` : `${childIndex}`}
+                    />
+                );
+            })}
+
+            {/*// receivableCollectables*/}
+            {state.behaviourParameters.receiverParameters.receivableCollectables.map((childId, childIndex) => {
+                const isCycleStart = !cycledDivsIds?.includes(childId) && idPath.includes(childId);
+
+                return (
+                    <ViewDiv
+                        cycledDivsIds={isCycleStart
+                            ? [...(cycledDivsIds || []), childId]
+                            : cycledDivsIds
+                        }
+                        isReceivedDiv
+                        receiveParameters={state.behaviourParameters.receiverParameters.receivableCollectablesParameters[childId]}
+                        openActivePath={openActivePath}
+                        activePath={activePath}
+                        key={childIndex}
+                        id={childId}
+                        path={path ? `${path}-${children.length + childIndex}` : `${children.length + childIndex}`}
                     />
                 );
             })}

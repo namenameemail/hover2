@@ -1,12 +1,12 @@
-.imageSelect {
+.collectableSelect {
     display: flex;
     flex-direction: column;
     position: relative;
 }
 
-.images {
+.allCollectables {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     position: absolute;
     top: 100%;
     border: 1px solid;
@@ -16,6 +16,18 @@
     max-height: 160px;
     overflow-y: scroll;
     box-sizing: border-box;
+}
+
+.allCollectables > * {
+    margin: 20px;
+    flex: 0 0 auto;
+}
+.value  {
+    overflow-y: scroll;
+}
+.value > * {
+    margin: 20px;
+    flex: 0 0 auto;
 }
 
 .image {

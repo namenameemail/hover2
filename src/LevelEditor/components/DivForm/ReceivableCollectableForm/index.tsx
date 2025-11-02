@@ -3,7 +3,7 @@ import {
     CollectableParameters,
     DivBehaviourParameters,
     DivPositionParameters,
-    DivStyleParameters, ReceivableCollectablesParameters, ReceiverParameters,
+    DivStyleParameters, ReceivableCollectableParameters, ReceiverParameters,
     SizeUnit,
     Vec
 } from "../../../store/currentProject/tree/types";
@@ -29,19 +29,20 @@ import {
     updateDivPositionParameters,
     updateDivBehaviourParameters,
     selectActiveDivId,
-    selectIdsPathById, selectReceivableCollectableParams
+    selectIdsPathById, selectReceivableCollectableParams, selectDivById, updateDivReceivableCollectableParameters
 } from "../../../store/currentProject/tree";
 import { useEditorDispatch, useEditorSelector } from "../../../store";
-import { getDivSizeById, refService } from "../../EditDiv/refService";
+// import { getDivSizeById, refService } from "../../EditDiv/refService";
 import { ImageSelectFor } from "../../ImageSelect";
 import { FontSelectFor } from "../../FontSelect";
-import styles from './styles.module.css';
+import styles from '../styles.module.css';
 import { NumberUnitDragPLInputFor } from "../../../../components/For/components/NumberUnitDragPLInputFor";
 import { Vec2NumberUnitInputDragFor } from "../../../../components/inputs/Vec2NumberUnitInputDrag";
 import { CollectableSelectFor } from "../../CollectableSelect";
 import { ViewDiv } from "../../ViewDiv";
+import { useDivRefContext } from "../../Preview/context/DivRefContext";
 
-export interface ReceivableItemFormProps {
+export interface ReceivableCollectableFormProps {
     className?: string;
     id: string;
     collectableId: string;
@@ -52,33 +53,38 @@ const allUnits = Object.values(SizeUnit);
 const pxUnit = [SizeUnit.px];
 const shadowUnits = [SizeUnit.px, SizeUnit.vw, SizeUnit.vh];
 
-export function ReceivableItemForm(props: ReceivableItemFormProps) {
+export function ReceivableCollectableForm(props: ReceivableCollectableFormProps) {
 
-    const { className, id } = props;
-
+    const { className, id, collectableId } = props;
     const rootId = useEditorSelector(selectTreeRootId);
-    const getRootSize = getDivSizeById(rootId);
+
+    const divRefContext = useDivRefContext();
+    const { refService: { current: refService } } = divRefContext;
+    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+
     const activeElementId = useEditorSelector(selectActiveDivId);
     const activePath = useEditorSelector(selectIdsPathById(activeElementId as string));
 
     const parentDiv = useEditorSelector(selectParentDivById(id));
 
-    const { div: state, parentAngle } = useEditorSelector(selectReceivableCollectableParams(id));
-    const { div: state, parentAngle } = useEditorSelector(selectDivByIdWithParentAngle(id));
+    const parameters = useEditorSelector(selectReceivableCollectableParams(id, collectableId));
+    const { div: state, parentAngle } = useEditorSelector(selectDivByIdWithParentAngle(collectableId));
 
     const path = useEditorSelector(selectOrderPathById(id));
 
     const styleParameters = state?.styleParameters || {} as DivStyleParameters;
     const positionParameters = state?.positionParameters || {} as DivPositionParameters;
     const behaviourParameters = state?.behaviourParameters || {} as DivBehaviourParameters; // чето сделать с приведением
-    const { ref: parentDivRef } = refService.refs[state?.parent as string] || {};
-    const { ref: currentDivRef } = refService.refs[state?.id as string] || {};
+    const { ref: parentDivRef } = refService?.refs[state?.parent as string] || {};
+    const { ref: currentDivRef } = refService?.refs[state?.id as string] || {};
 
     const dispatch = useEditorDispatch();
 
-    const handleDivStyleParamsChange = useCallback((params: DivStyleParameters, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivStyleParameters({ id, params, nohistory: isIntermediate }));
-    }, [id, styleParameters]);
+    const handleParamsChange = useCallback((params: ReceivableCollectableParameters, name?: string, isIntermediate?: boolean) => {
+        dispatch(updateDivReceivableCollectableParameters({ id, collectableId, params, nohistory: isIntermediate }));
+    }, [id, collectableId, styleParameters]);
+
+
     const handleDivPosParamsChange = useCallback((params: DivPositionParameters, name?: string, isIntermediate?: boolean) => {
         dispatch(updateDivPositionParameters({ id, params, nohistory: isIntermediate }));
     }, [id, styleParameters]);
@@ -140,14 +146,43 @@ export function ReceivableItemForm(props: ReceivableItemFormProps) {
         <div>
             <ViewDiv
                 isSelectorItem
-                id={id}
+                id={collectableId}
                 activePath={activePath}
                 // onClick={handleRemove}
             />
-            <For<ReceivableCollectablesParameters | undefined>
-                value={behaviourParameters.receiverParameters.receivableCollectablesParameters[id]}
-                onChange={handleParamsChange}
-            ></For>
+            {parameters && (
+                <For<ReceivableCollectableParameters>
+                    value={parameters}
+                    onChange={handleParamsChange}
+                >
+                    <Vec2NumberUnitInputDragFor
+                        angle={parentAngle}
+                        units={allUnits}
+                        autoResetUnitTo={SizeUnit.px}
+                        name={'startPoint'}
+                        text={'start point'}
+                        getRootSize={getRootSize}
+                        getParentSize={getParentSize}
+                        separator={' '}
+                    />
+
+                    <Vec2NumberUnitInputDragFor
+                        angle={parentAngle}
+                        units={allUnits}
+                        autoResetUnitTo={SizeUnit.px}
+                        name={'size'}
+                        text={'size'}
+                        getRootSize={getRootSize}
+                        getParentSize={getParentSize}
+                        separator={' '}
+                    />
+
+                    <NumberDragPointerLockFor name={'angle'} min={0}>
+                        <BlurEnterNumberInputFor name={'angle'} title={'angle'}
+                                                 placeholder={'angle'}></BlurEnterNumberInputFor>
+                    </NumberDragPointerLockFor>
+                </For>
+            )}
         </div>
     );
 }

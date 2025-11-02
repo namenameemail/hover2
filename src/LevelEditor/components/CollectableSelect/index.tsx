@@ -7,24 +7,39 @@ import { useEditorDispatch, useEditorSelector } from "../../store";
 import { saveAs } from 'file-saver';
 import { forField } from "../../../components/For/hoc/forField";
 import { useReadAssets } from "../Assets/hooks/useReadAssets";
+import {
+    selectActiveDivId,
+    selectCollectableIds,
+    selectIdsPathById,
+    selectTreeRootId
+} from "../../store/currentProject/tree";
+import { DivId } from "../../store/currentProject/tree/types";
+import { EditDiv } from "../EditDiv";
+// import { getDivSizeById } from "../EditDiv/refService";
+import { ViewDiv } from "../ViewDiv";
 
-export interface ImageSelectProps {
+export interface CollectableSelectProps {
     className?: string;
     name: string;
-    value: number;
+    value: DivId[];
     placeholder?: string;
     title?: string;
-    onChange?: (imageId: number, name?: string) => void;
+    onChange?: (value: DivId[], name: string) => void;
+    onAdd?: (id: DivId, name: string) => void;
 }
 
-export function ImageSelect(props: ImageSelectProps) {
+export function CollectableSelect(props: CollectableSelectProps) {
 
-    const { className, onChange, value, name, placeholder, title } = props;
+    const activeElementId = useEditorSelector(selectActiveDivId);
+    const activePath = useEditorSelector(selectIdsPathById(activeElementId as string));
+    const rootId = useEditorSelector(selectTreeRootId);
+
+    const { className, onChange, onAdd, value, name, placeholder, title } = props;
 
     const [focused, setFocused] = useState(false);
     const [listFocused, setListFocused] = useState(false);
 
-    const { assets: images, selectedAsset } = useReadAssets('images', value);
+    const collectableIds = useEditorSelector(selectCollectableIds);
 
     //
     // const handleTextChange = useCallback((value: string) => {
@@ -33,10 +48,10 @@ export function ImageSelect(props: ImageSelectProps) {
     //     onChange?.(value, name);
     // }, [onChange, name]);
     //
-
-    const handleImageClick = useCallback((imageId: number) => {
-        onChange?.(imageId, name);
-    }, [onChange, name]);
+    //
+    // const handleImageClick = useCallback((imageId: number) => {
+    //     onChange?.(imageId, name);
+    // }, [onChange, name]);
 
     const handleFocus = useCallback(() => {
         setFocused(true);
@@ -52,34 +67,63 @@ export function ImageSelect(props: ImageSelectProps) {
         setListFocused(false);
     }, []);
 
-    return (
-        <div className={cn(styles.imageSelect, className)}
+    const handleSelect = useCallback((id: string) => {
+        onChange?.(
+            [
+                ...(value?.filter((valueId) => valueId !== id) || []),
+                id
+            ],
+            name
+        );
+        if (!value.includes(id)) {
+            onAdd?.(id, name);
+        }
+    }, [onChange, onAdd, name, value]);
 
-             onMouseEnter={handleEnter}
-             onMouseLeave={handleLeave}
+    const handleRemove = useCallback((id: string) => {
+        onChange?.(
+            [
+                ...(value?.filter((valueId) => valueId !== id) || []),
+            ],
+            name
+        );
+    }, [onChange, name, value]);
+
+    return (
+        <div
+            className={cn(styles.collectableSelect, className)}
+
+            onMouseEnter={handleEnter}
+            onMouseLeave={handleLeave}
         >
-            <BlurEnterTextInput
-                value={selectedAsset?.name || ''}
-                changeOnEnter
-                resetOnBlur
-                onChange={() => {}}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-                placeholder={placeholder}
-                title={title}
-            />
-            {(focused || listFocused) && (
+            <div
+                className={styles.value}
+            >
+                {value?.map((divId) => {
+                    return (
+                        <ViewDiv
+                            isSelectorItem
+                            id={divId}
+                            activePath={activePath}
+                            onClick={handleRemove}
+                        />
+                    );
+                })}
+            </div>
+            {/*{focused || listFocused ? 1 : 2}*/}
+            {(focused || listFocused || true) && (
                 <div
-                    className={styles.images}
+                    className={styles.allCollectables}
                 >
-                    {images.map(({ objectUrl, name, id, size }, index) => {
+                    {collectableIds.map((divId, index) => {
                         return (
-                            <div className={styles.image} key={index} onClick={() => handleImageClick(id)}>
-                                <img src={objectUrl} width={30} height={30}/>
-                                <div className={styles.name}>
-                                    {name}
-                                </div>
-                            </div>
+                            <ViewDiv
+                                onClick={handleSelect}
+                                isSelectorItem
+                                id={divId}
+                                // isRoot
+                                activePath={activePath}
+                            />
                         );
                     })}
                 </div>
@@ -89,4 +133,4 @@ export function ImageSelect(props: ImageSelectProps) {
     );
 }
 
-export const ImageSelectFor = forField<number, Omit<ImageSelectProps, 'value' | 'onChange'>>(ImageSelect);
+export const CollectableSelectFor = forField<DivId[], Omit<CollectableSelectProps, 'value' | 'onChange'>>(CollectableSelect);

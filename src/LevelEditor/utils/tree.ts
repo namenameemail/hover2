@@ -1,16 +1,16 @@
-import { DivState, ElementId, Elements } from "../store/divTree/types";
+import { Div, DivId, DivById } from "../store/currentProject/tree/types";
 import { v4 as uuid } from 'uuid';
 
-export const updateById = (elements: Elements, id: string, update: (state: DivState) => DivState) => {
+export const updateById = (elements: DivById, id: string, update: (state: Div) => Div) => {
     return {
         ...elements,
-        [id]: elements[id] ? update(elements[id] as DivState) : elements[id]
+        [id]: elements[id] ? update(elements[id] as Div) : elements[id]
     };
 };
 
-export const deleteById = (elements: Elements, id: string) => {
+export const deleteById = (elements: DivById, id: string) => {
 
-    const iteration = (elements: Elements, id: ElementId): Elements => {
+    const iteration = (elements: DivById, id: DivId): DivById => {
         const {[id]: deletedElement, ...newElements} = elements;
 
 
@@ -39,12 +39,12 @@ export const deleteById = (elements: Elements, id: string) => {
 };
 
 
-export const addById = (elements: Elements, targetId: ElementId, state: Omit<DivState, 'id' | 'parent'>): Elements => {
+export const addById = (elements: DivById, targetId: DivId, state: Omit<Div, 'id' | 'parent'>): DivById => {
 
     const newElementId = uuid();
 
     if (elements[targetId]) {
-        const targetElement = elements[targetId] as DivState;
+        const targetElement = elements[targetId] as Div;
         return {
             ...elements,
             [newElementId]: {
@@ -65,15 +65,15 @@ export const addById = (elements: Elements, targetId: ElementId, state: Omit<Div
     }
 };
 
-export const getAllCollectableIds = (elements: Elements): ElementId[] => {
+export const getAllCollectableIds = (elements: DivById): DivId[] => {
 
     return Object.entries(elements)
-        .filter(([elementId, element]) => element?.parameters.isCollectable)
+        .filter(([elementId, element]) => element?.behaviourParameters.isCollectable)
         .map(([elementId, element]) => elementId);
 };
 
 
-export const getIdsPathById = (elements: Elements, id?: string): ElementId[] => {
+export const getIdsPathById = (elements: DivById, id?: string): DivId[] => {
     if (!id) return [];
 
     let currentElement = elements[id as string];
@@ -89,7 +89,7 @@ export const getIdsPathById = (elements: Elements, id?: string): ElementId[] => 
     return ids;
 };
 
-export const getOrderPathById = (elements: Elements, id?: string): string => {
+export const getOrderPathById = (elements: DivById, id?: string): string => {
     if (!id) return '';
 
     let currentElement = elements[id as string];
@@ -113,8 +113,8 @@ export const getOrderPathById = (elements: Elements, id?: string): string => {
     return path.join('-');
 };
 
-export const getByIdWithParentAngle = (elements: Elements, id: ElementId): {
-    div: DivState | undefined
+export const getByIdWithParentAngle = (elements: DivById, id: DivId): {
+    div: Div | undefined
     parentAngle: number
 } => {
 
@@ -122,7 +122,7 @@ export const getByIdWithParentAngle = (elements: Elements, id: ElementId): {
     let currentElement = elements[id];
     while (currentElement?.parent) {
         const parentElement = elements[currentElement.parent];
-        parentAngle += parentElement?.parameters.angle || 0;
+        parentAngle += parentElement?.positionParameters.angle || 0;
         currentElement = parentElement;
     }
 

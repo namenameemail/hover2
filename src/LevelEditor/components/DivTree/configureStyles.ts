@@ -1,24 +1,24 @@
 import { CSSProperties } from "react";
-import { DivParameters, SizeUnit, Vec } from "../../store/divTree/types";
-import { AssetImage } from "../../store/assets/types";
-import { getSize } from "../EditDiv/configureStyles";
+import { DivStyleParameters, SizeUnit, Vec } from "../../store/currentProject/tree/types";
+import { Asset } from "../../store/currentProject/assets/types";
+import { getSize } from "../EditDiv/helpers/configureStyles";
 import { getNumberUnitCssValue, getVec2NumberUnitCssValue } from "../../utils/css";
 
 export interface DivTreeNodeStyles {
     main: CSSProperties,
 }
 
-export const getStyles = (state: DivParameters, images: AssetImage[]): DivTreeNodeStyles => {
+export const getStyles = (state: DivStyleParameters, images: Asset[]): DivTreeNodeStyles => {
 
     const {
         color,
         shadowXYOffset = [[0, SizeUnit.px], [0, SizeUnit.px]],
-        backgroundImageName,
+        backgroundImageId,
         backgroundPosition,
         backgroundRepeat,
         backgroundSize,
     } = state;
-    const imageBG = backgroundImageName ? images.find(({ name }) => name === backgroundImageName)?.objectUrl || '' : '';
+    const imageBG = backgroundImageId ? images.find(({ id }) => id === backgroundImageId)?.objectUrl || '' : '';
 
 
     const main = {

@@ -1,37 +1,20 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
 import { BlurEnterTextInput } from 'bbuutoonnss';
-import { File as FileInput, readImageFile, Button, saveJson } from 'bbuutoonnss';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditorDispatch, useEditorSelector } from "../../store";
-import {
-    addFont,
-    addImage, removeFont,
-    removeImage,
-    selectFonts,
-    selectImages,
-    updateFonts,
-    updateImages
-} from "../../store/assets";
-import JSZip from "jszip";
 // @ts-ignore
 import { saveAs } from 'file-saver';
-import { AssetImage } from "../../store/assets/types";
-import { selectDivTreeRoot } from "../../store/divTree";
-import { DivState } from "../../store/divTree/types";
-import html from './index.html?raw';
-import { GameParams } from "../../store/gameParams/types";
-import { selectGameParams } from "../../store/gameParams";
-import { BlurEnterTextInputFor } from "../../../For";
-import { forField } from "../../../For/hoc/forField";
+import { forField } from "../../../components/For/hoc/forField";
+import { useReadAssets } from "../Assets/hooks/useReadAssets";
 
 export interface ImageSelectProps {
     className?: string;
     name: string;
-    value: string;
+    value: number;
     placeholder?: string;
     title?: string;
-    onChange?: (value: string, name?: string) => void;
+    onChange?: (imageId: number, name?: string) => void;
 }
 
 export function ImageSelect(props: ImageSelectProps) {
@@ -41,17 +24,18 @@ export function ImageSelect(props: ImageSelectProps) {
     const [focused, setFocused] = useState(false);
     const [listFocused, setListFocused] = useState(false);
 
-    const dispatch = useEditorDispatch();
-    const images = useEditorSelector(selectImages);
+    const { assets: images, selectedAsset } = useReadAssets('images', value);
 
-    const handleTextChange = useCallback((value: string) => {
-        console.log(1111, value)
-        onChange?.(value, name);
-    }, [onChange, name]);
+    //
+    // const handleTextChange = useCallback((value: string) => {
+    //     setText(value)
+    //     console.log(1111, value)
+    //     onChange?.(value, name);
+    // }, [onChange, name]);
+    //
 
-
-    const handleImageClick = useCallback((imageName: string) => {
-        onChange?.(imageName, name);
+    const handleImageClick = useCallback((imageId: number) => {
+        onChange?.(imageId, name);
     }, [onChange, name]);
 
     const handleFocus = useCallback(() => {
@@ -75,10 +59,10 @@ export function ImageSelect(props: ImageSelectProps) {
              onMouseLeave={handleLeave}
         >
             <BlurEnterTextInput
-                value={value}
+                value={selectedAsset?.name || ''}
                 changeOnEnter
                 resetOnBlur
-                onChange={handleTextChange}
+                onChange={() => {}}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 placeholder={placeholder}
@@ -88,9 +72,9 @@ export function ImageSelect(props: ImageSelectProps) {
                 <div
                     className={styles.images}
                 >
-                    {images.map(({ objectUrl, name, size }) => {
+                    {images.map(({ objectUrl, name, id, size }, index) => {
                         return (
-                            <div className={styles.image} key={name} onClick={() => handleImageClick(name)}>
+                            <div className={styles.image} key={index} onClick={() => handleImageClick(id)}>
                                 <img src={objectUrl} width={30} height={30}/>
                                 <div className={styles.name}>
                                     {name}
@@ -105,4 +89,4 @@ export function ImageSelect(props: ImageSelectProps) {
     );
 }
 
-export const ImageSelectFor = forField<string, Omit<ImageSelectProps, 'value' | 'onChange'>>(ImageSelect);
+export const ImageSelectFor = forField<number, Omit<ImageSelectProps, 'value' | 'onChange'>>(ImageSelect);

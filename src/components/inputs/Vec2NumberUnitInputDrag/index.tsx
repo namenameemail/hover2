@@ -1,52 +1,29 @@
 import React, { ReactNode, useCallback } from "react";
 
 import {
-    DragEvent,
     BlurEnterTextInput,
-    DragHandler,
 } from "bbuutoonnss";
-import { NumberUnit, SizeUnit, Vec, Vec2NumberUnit } from "../../LevelEditor/store/divTree/types";
+import { NumberUnit, SizeUnit, Vec, Vec2NumberUnit } from "../../../LevelEditor/store/currentProject/tree/types";
 import { forField } from "../../For/hoc/forField";
-
+import { Vec2NumberUnitDrag, Vec2NumberUnitDragProps } from "../Vec2NumberUnitDrag";
 
 export enum Direction {
     x = 'x',
     y = 'y',
     nx = 'nx',
     ny = 'ny',
-
 }
 
-export interface Vec2NumberUnitDragProps {
-    value: Vec2NumberUnit;
-    onChange: (value: Vec2NumberUnit, name?: string, isIntermediate?: boolean) => void;
-    name: string;
+export interface Vec2NumberUnitInputDragProps extends Vec2NumberUnitDragProps {
     text?: string;
     title?: string;
     placeholder?: string;
-    className?: string;
-    angle?: number;
-    direction?: Direction;
-    min?: number;
     children?: ReactNode;
 
     units: string[];
     autoResetUnitTo?: string;
     separator?: string;
-
-    getRootSize: () => Vec; // for vh, vw
-    getParentSize: () => Vec; // for %
-
-    pointerLock?: boolean
 }
-
-export const getDist = {
-    [Direction.x]: (x: number, y: number) => +(x || 0),
-    [Direction.y]: (x: number, y: number) => +(y || 0),
-    [Direction.nx]: (x: number, y: number) => -(x || 0),
-    [Direction.ny]: (x: number, y: number) => -(y || 0),
-};
-
 
 export const parseTextToVec2NumberUnit = (string: string, units: string[], autoResetUnitTo: string = '', separator: string): Vec2NumberUnit => {
 
@@ -62,14 +39,6 @@ export const parseTextToVec2NumberUnit = (string: string, units: string[], autoR
         ] as NumberUnit;
     }) as [NumberUnit, NumberUnit];
 
-};
-
-const getValueChange: { [key: string]: (value: number, parentSize: number, viewSize: Vec) => number } = {
-    ['px']: (size: number, parentSizeX: number, viewSize: Vec) => (size),
-    ['%']: (size: number, parentSizeX: number, viewSize: Vec) => size / parentSizeX * 100,
-
-    ['vw']: (size: number, parentSizeX: number, viewSize: Vec) => (size / viewSize[0] * 100),
-    ['vh']: (size: number, parentSizeX: number, viewSize: Vec) => (size / viewSize[1] * 100),
 };
 
 const getUnitChange: { [key: string]: (size: number, parentSize: number, viewSize: Vec) => number } = {
@@ -91,12 +60,11 @@ const getUnitChange: { [key: string]: (size: number, parentSize: number, viewSiz
     ['vh-vw']: (size: number, parentSize: number, viewSize: Vec) => (size / 100 * viewSize[1] / viewSize[0] * 100),
 };
 
-export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
+export function Vec2NumberUnitInputDrag(props: Vec2NumberUnitInputDragProps) {
 
     const {
         value, onChange,
         name,
-        text,
         className,
         angle,
         direction = Direction.x,
@@ -111,31 +79,6 @@ export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
         separator = ', ',
         pointerLock,
     } = props;
-
-
-    const vecValue: Vec = [value?.[0]?.[0] || 0, value?.[1]?.[0] || 0];
-
-    const handleDrag = useCallback(({ x, y, isDragEnd }: DragEvent, e: MouseEvent, savedValue: Vec = [0, 0]) => {
-        const parentSize: Vec = getParentSize();
-        const rootSize: Vec = getRootSize();
-
-        const xUnit = value?.[0]?.[1];
-        const yUnit = value?.[1]?.[1];
-
-        const nextValue: Vec2NumberUnit = [
-            [savedValue[0] + getValueChange[xUnit || SizeUnit.px](getDist[direction](x, y), parentSize[0], rootSize), xUnit],
-            [savedValue[1] + getValueChange[yUnit || SizeUnit.px](getDist[direction](y, x), parentSize[1], rootSize), yUnit]
-        ];
-
-        onChange(
-            min === undefined ? nextValue : [
-                [Math.max(min, nextValue[0][0]), xUnit],
-                [Math.max(min, nextValue[1][0]), yUnit]
-            ],
-            name,
-            !isDragEnd
-        );
-    }, [onChange, name, min, direction, value, getParentSize, getRootSize]);
 
     const textValue = (value?.[0]?.[0] || 0).toFixed(2) + (value?.[0]?.[1] || '') + separator + (value?.[1]?.[0] || 0).toFixed(2) + (value?.[1]?.[1] || '');
     const textChangeHandler = useCallback((newValueText: string) => {
@@ -161,11 +104,16 @@ export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
     }, [onChange, name, units, value, autoResetUnitTo, separator, getParentSize, getRootSize]);
 
     return (
-        <DragHandler<Vec>
-            angle={angle}
-            saveValue={vecValue}
-            onChange={handleDrag}
+        <Vec2NumberUnitDrag
+            value={value}
+            onChange={onChange}
+            name={name}
             className={className}
+            angle={angle}
+            direction={direction}
+            min={min}
+            getParentSize={getParentSize}
+            getRootSize={getRootSize}
             pointerLock={pointerLock}
         >
             <BlurEnterTextInput
@@ -178,8 +126,8 @@ export function Vec2NumberUnitDrag(props: Vec2NumberUnitDragProps) {
                 placeholder={placeholder}
             />
             {children}
-        </DragHandler>
+        </Vec2NumberUnitDrag>
     );
 }
 
-export const Vec2NumberUnitDragFor = forField<Vec2NumberUnit, Omit<Vec2NumberUnitDragProps, 'value' | 'onChange'>>(Vec2NumberUnitDrag);
+export const Vec2NumberUnitInputDragFor = forField<Vec2NumberUnit, Omit<Vec2NumberUnitInputDragProps, 'value' | 'onChange'>>(Vec2NumberUnitInputDrag);

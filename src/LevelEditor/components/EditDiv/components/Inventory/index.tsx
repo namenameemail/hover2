@@ -1,33 +1,33 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
 import { useSelector } from "react-redux";
-import { DivTreeNode } from "../../DivTree/DivTreeNode";
-import { selectCollectableIds, selectDivTreeRootId, selectInventoryParameters } from "../../../store/divTree";
+import { DivTreeNode } from "../../../DivTree/DivTreeNode";
+import { selectCollectableIds, selectTreeRootId } from "../../../../store/currentProject/tree";
 import React, { useCallback, useRef } from "react";
-import { EditDiv } from "../index";
-import { DivState, ElementId, SizeUnit, Vec } from "../../../store/divTree/types";
-import { useEditorDispatch, useEditorSelector } from "../../../store";
-import { getDivSizeById } from "../refService";
+import { EditDiv } from "../../index";
+import { Div, DivId, SizeUnit, Vec } from "../../../../store/currentProject/tree/types";
+import { useEditorDispatch, useEditorSelector } from "../../../../store";
+import { ViewDiv } from "../../../ViewDiv";
+import { refService } from "../../../EditorCanvas/refService";
 
 export interface InventoryProps {
     className?: string;
-    activePath: ElementId[]
+    activePath: DivId[]
 }
 
 export function Inventory(props: InventoryProps) {
 
-    const rootId = useEditorSelector(selectDivTreeRootId);
-    const getRootSize = getDivSizeById(rootId)
+    const rootId = useEditorSelector(selectTreeRootId);
+    const getRootSize = refService.getDivSizeById(rootId)
 
     const dispatch = useEditorDispatch();
     const collectableIds = useSelector(selectCollectableIds);
-    const inventoryParameters = useSelector(selectInventoryParameters);
 
     const { className, activePath } = props;
 
     const divRef = useRef<HTMLDivElement | null>(null);
-
-    console.log(collectableIds);
+    //
+    // console.log(collectableIds);
 
     // const handleChildrenDivChange = useCallback((path: string, index: number, divState: DivState) => {
     //     dispatch(updateDiv({ path, divState }));
@@ -49,19 +49,26 @@ export function Inventory(props: InventoryProps) {
         <div ref={divRef} className={cn(styles.inventory, className)}>
             {collectableIds.map((id, childIndex) => {
                 return (
-                    <EditDiv
+                    <ViewDiv
                         activePath={activePath}
                         isInventoryItem
                         key={childIndex}
                         id={id}
-                        parentAngle={0}
-                        isParentActivePath={false}
-                        isGrandParentActivePath={false}
-                        getParentSize={getInventorySize}
                     />
+
                 );
             })}
         </div>
     );
 }
 
+// {/*<EditDiv*/}
+// {/*    activePath={activePath}*/}
+// {/*    isInventoryItem*/}
+// {/*    key={childIndex}*/}
+// {/*    id={id}*/}
+// {/*    parentAngle={0}*/}
+// {/*    isParentActivePath={false}*/}
+// {/*    isGrandParentActivePath={false}*/}
+// {/*    getParentSize={getInventorySize}*/}
+// {/*/>*/}

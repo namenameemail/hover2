@@ -1,42 +1,36 @@
 import { Asset, AssetType } from "../../../store/currentProject/assets/types";
 import { useEditorDispatch, useEditorSelector } from "../../../store";
 import { addAsset, removeAsset, selectFonts, selectImages, updateAssets } from "../../../store/currentProject/assets";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-export const useAssets = (assetType: AssetType) => {
-
-    const dispatch = useEditorDispatch();
-
-    useEffect(() => {
-        dispatch(updateAssets(assetType));
-    }, [assetType]);
+export const useReadAssets = (assetType: AssetType, selectedId?: number, filter?: string) => {
 
     const assets = useEditorSelector({
         images: selectImages,
         fonts: selectFonts
     }[assetType]);
 
-    const handleFile = useCallback(async (files: FileList) => {
-        if (files?.[0]) {
-            const file: File = files?.[0];
+    const [filteredAssets, setFilteredAssets] = useState(assets)
 
-            dispatch(addAsset(assetType, {
-                data: {
-                    blob: file,
-                    name: file.name,
-                    size: file.size,
-                }
-            }));
+    useEffect(() => {
+        if (filter) {
+            setFilteredAssets(assets.filter(({name}) => name.indexOf(filter) !== -1))
+        } else {
+            setFilteredAssets(assets)
         }
-    }, []);
+    }, [filter, assets])
 
-    const handleRemove = useCallback(async (asset: Asset) => {
-        dispatch(removeAsset(assetType, asset.id));
-    }, []);
+    const selectedAsset = useMemo(() => {
+        if (selectedId) {
+            return assets.find(({id}) => id === selectedId)
+        } else {
+            return undefined
+        }
+    }, [assets, selectedId])
 
     return {
         assets,
-        handleFile,
-        handleRemove,
+        filteredAssets,
+        selectedAsset
     }
 };

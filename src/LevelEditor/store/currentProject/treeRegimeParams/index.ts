@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { TreeRegimeParams } from "./types";
-import { EditorState } from "../index";
+import { AppState } from "../../types";
 
 const initialState: TreeRegimeParams = {
     showInactivePath: false,
@@ -23,4 +23,4 @@ export const {
     setTreeRegimeParams
 } = treeRegimeParamsSlice.actions;
 
-export const selectTreeRegimeParams = (state: EditorState) => state.currentProject.editorParams;
+export const selectTreeRegimeParams = (state: AppState) => state.currentProject.editorParams;

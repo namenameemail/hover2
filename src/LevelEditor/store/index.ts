@@ -1,36 +1,28 @@
-import { divTreeSlice } from "./divTree";
-import { configureStore } from "@reduxjs/toolkit";
-import { gameParamsSlice } from "./gameParams";
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import logger from 'redux-logger';
-import { editorParamsSlice } from "./editorParams";
-import undoable from 'redux-undo';
-import { activeElementSlice } from "./activeElement";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
-import { assetsSlice } from "./assets";
-import { brushesSlice } from "./brushes";
+import { AnyAction } from "redux";
+import { currentProjectReducer } from "./currentProject";
+import { AppState } from "./types";
+import { currentProjectIdSlice } from "./currentProjectId";
+import { projectManagerSlice } from "./projectsManager";
 
-const divTree = undoable(divTreeSlice.reducer, {
-    limit: 10,
-    filter: action => {
-        return !action.payload.nohistory
-    }
-})
+
+const rootReducer = combineReducers<AppState>({
+    projects: projectManagerSlice.reducer,
+    currentProjectId: currentProjectIdSlice.reducer,
+    currentProject: currentProjectReducer,
+});
+
 export const store = configureStore({
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(logger),
-    reducer: {
-        divTree,
-        activeElement: activeElementSlice.reducer,
-        gameParams: gameParamsSlice.reducer,
-        editorParams: editorParamsSlice.reducer,
-        assets: assetsSlice.reducer,
-        brushes: brushesSlice.reducer,
-    }
+    reducer: rootReducer
 });
 
 
-export type EditorState = ReturnType<typeof store.getState>;
-export type EditorGetState = typeof store.getState;
-export type EditorDispatch = typeof store.dispatch
+// export type AppState = ReturnType<typeof store.getState>;
+export type AppGetState = typeof store.getState;
+export type AppDispatch = typeof store.dispatch
 
-export const useEditorDispatch: () => EditorDispatch = useDispatch
-export const useEditorSelector: TypedUseSelectorHook<EditorState> = useSelector
+export const useEditorDispatch: () => AppDispatch = useDispatch;
+export const useEditorSelector: TypedUseSelectorHook<AppState> = useSelector;

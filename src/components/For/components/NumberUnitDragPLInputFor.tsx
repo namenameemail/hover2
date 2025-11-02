@@ -1,26 +1,27 @@
 import { useForField } from "../context";
-import { useCallback } from "react";
+import React, { ReactNode, useCallback } from "react";
 
 import {
-    DivDragHandler,
     DragEvent,
+    BlurEnterTextInput,
+    DragHandler,
 } from "bbuutoonnss";
+import { NumberDragForDirection } from "./NumberDragFor";
+import { NumberUnit, SizeUnit } from "../../../LevelEditor/store/currentProject/tree/types";
 
-export enum NumberDragForDirection {
-    x = 'x',
-    y = 'y',
-    nx = 'nx',
-    ny = 'ny',
-
-}
-
-export interface NumberDragForProps {
+export interface NumberUnitDragPLInputForProps {
     name: string;
     text?: string;
+    title?: string;
+    placeholder?: string;
     className?: string;
     angle?: number;
     direction?: NumberDragForDirection;
     min?: number;
+    children?: ReactNode;
+
+    units: string[]
+    autoResetUnitTo?: string
 }
 
 export const getDist = {
@@ -30,27 +31,74 @@ export const getDist = {
     [NumberDragForDirection.ny]: (x: number, y: number) => -y,
 };
 
-export function NumberDragFor(props: NumberDragForProps) {
 
-    const { name, text, angle, min, className, direction = NumberDragForDirection.ny } = props;
-    const { value, handleChange } = useForField<number>(name);
+export const parseTextToNumberUnit = (text: string, units: string[], autoResetUnitTo: string = ''): NumberUnit => {
+
+    const unit = units.find((unit) => {
+        return text.indexOf(unit) !== -1
+    })
+    return [
+        parseFloat(text),
+        (unit || autoResetUnitTo) as SizeUnit
+    ]
+};
+
+export function NumberUnitDragPLInputFor(props: NumberUnitDragPLInputForProps) {
+
+    const {
+        name,
+        text,
+        className,
+        angle,
+        direction = NumberDragForDirection.ny,
+        min,
+        children,
+        title = props.text,
+        placeholder = props.text,
+        units,
+        autoResetUnitTo,
+    } = props;
+
+
+    const { value, handleChange } = useForField<NumberUnit>(name);
 
     const handleDragChange = useCallback(({ x, y, isDragEnd }: DragEvent, e: MouseEvent, savedValue: number = 0) => {
+        const newValue0 = min !== undefined
+            ? Math.max(min, savedValue + (getDist[direction](x, y)))
+            : savedValue + (getDist[direction](x, y));
+
         handleChange(
-            min !== undefined
-                ? Math.max(min,
-                    savedValue + (getDist[direction](x, y))
-                )
-                : savedValue + (getDist[direction](x, y)),
+            [newValue0, value?.[1]],
             !isDragEnd
         );
-    }, [handleChange, min, direction]);
+    }, [handleChange, min, direction, value]);
+
+
+    const numberValue = value?.[0] || 0;
+
+    const textValue = (value?.[0] || 0).toFixed(2) + (value?.[1] || '');
+    const textChangeHandler = useCallback((value: string) => {
+
+        handleChange(parseTextToNumberUnit(value, units, autoResetUnitTo));
+    }, [handleChange, value, units, autoResetUnitTo]);
+
     return (
-        <DivDragHandler<number>
+        <DragHandler<number>
             angle={angle}
-            saveValue={value}
+            saveValue={numberValue}
             onChange={handleDragChange}
             className={className}
-        >{text || name} {value}</DivDragHandler>
+            pointerLock
+        >
+            <BlurEnterTextInput
+                value={textValue}
+                changeOnEnter
+                resetOnBlur
+                onChange={textChangeHandler}
+                name={name}
+                title={title}
+                placeholder={placeholder}
+            />
+        </DragHandler>
     );
 }

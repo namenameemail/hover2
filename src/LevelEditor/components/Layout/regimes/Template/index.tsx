@@ -2,43 +2,44 @@ import styles from './styles.module.css';
 import cn from 'classnames';
 import React, { useCallback } from "react";
 import { useEditorDispatch, useEditorSelector } from "../../../../store";
-import { selectActiveElementId } from "../../../../store/activeElement";
 import {
     deleteDiv,
     divDown,
     divUp,
-    selectDivTreeRoot,
-    selectDivTreeRootId,
-    selectIdsPathById
-} from "../../../../store/divTree";
-import { selectGameParams } from "../../../../store/gameParams";
-import { selectEditorParams, setEditorParams } from "../../../../store/editorParams";
+    selectTreeRoot,
+    selectTreeRootId,
+    selectIdsPathById, selectActiveDivId
+} from "../../../../store/currentProject/tree";
+import { selectGameParams } from "../../../../store/currentProject/gameParams";
+import { selectEditorParams, setEditorParams } from "../../../../store/currentProject/editorParams";
 import { useHotkeys } from "@mantine/hooks";
 import { ActionCreators } from "redux-undo";
 import { BlurEnterNumberInputFor, CheckboxFor, For } from "../../../../../components/For";
-import { EditorParams } from "../../../../store/editorParams/types";
+import { EditorParams } from "../../../../store/currentProject/editorParams/types";
 import { ImageBrowser } from "../../../ImageBrowser";
 import { FontBrowser } from "../../../FontBrowser";
 import { Export } from "../../../Export";
 import { RegimeSelect } from "../../../RegimeSelect";
 import { EditDiv } from "../../../EditDiv";
-import { getDivSizeById } from "../../../EditDiv/refService";
 import { ViewDiv } from "../../../ViewDiv";
 import { DivForm } from "../../../DivForm/DivForm";
 import { DivTree } from "../../../DivTree";
 import { ActiveDivFormContainer } from "../../../ActiveDivFormContainer";
+import { saveCurrentProject, setProjectManagerOpen } from "../../../../store/projectsManager";
+import { Preview } from "../../../Preview";
+import { EditorCanvas } from "../../../EditorCanvas";
 
 export interface TreeRegimeProps {
     className?: string;
 }
 
-export function TreeRegime(props: TreeRegimeProps) {
+export function TemplateRegime(props: TreeRegimeProps) {
 
 
-    const activeElementId = useEditorSelector(selectActiveElementId);
+    const activeElementId = useEditorSelector(selectActiveDivId);
     const activePath = useEditorSelector(selectIdsPathById(activeElementId as string));
-    const rootId = useEditorSelector(selectDivTreeRootId);
-    const root = useEditorSelector(selectDivTreeRoot);
+    const rootId = useEditorSelector(selectTreeRootId);
+    const root = useEditorSelector(selectTreeRoot);
     const gameParams = useEditorSelector(selectGameParams);
     const editorParams = useEditorSelector(selectEditorParams);
     const dispatch = useEditorDispatch();
@@ -46,7 +47,7 @@ export function TreeRegime(props: TreeRegimeProps) {
     // console.log(activePath);
 
     useHotkeys([
-        ['mod+S', () => console.log('save')],
+        ['mod+S', () => dispatch(saveCurrentProject())],
         ['mod+X', () => console.log('cut')],
         ['mod+V', () => console.log('paste')],
         ['mod+C', () => console.log('copy')],
@@ -67,6 +68,10 @@ export function TreeRegime(props: TreeRegimeProps) {
             <div className={styles.firstRow}>
                 <div className={styles.firstRowLeft}>
 
+                    <div className={styles.block}>
+                        <button onClick={() => dispatch(saveCurrentProject())}>save</button>
+                        <button onClick={() => dispatch(setProjectManagerOpen(true))}>open...</button>
+                    </div>
                     <div className={styles.block}>
                         <For<EditorParams>
                             className={styles.gameParamsForm}
@@ -109,16 +114,18 @@ export function TreeRegime(props: TreeRegimeProps) {
             </div>
             <div className={styles.secondRow}>
                 <div className={styles.editorViewport}>
-                    <EditDiv
-                        id={rootId}
-                        className={cn({ [styles.hidden]: editorParams.view })} isRoot
-                        getParentSize={getDivSizeById(rootId)}
-                        activePath={activePath}
-                    />
+                    <EditorCanvas/>
+                    {/*<EditDiv*/}
+                    {/*    id={rootId}*/}
+                    {/*    isRoot*/}
+                    {/*    className={cn({ [styles.hidden]: editorParams.view })}*/}
+                    {/*    getParentSize={getDivSizeById(rootId)}*/}
+                    {/*    activePath={activePath}*/}
+                    {/*/>*/}
 
                     {editorParams.view && (
                         <div className={styles.view}>
-                            <ViewDiv openActivePath={editorParams.openActivePath} isRoot id={rootId}/>
+                            <Preview/>
                         </div>
                     )}
 

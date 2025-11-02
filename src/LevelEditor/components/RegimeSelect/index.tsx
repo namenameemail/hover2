@@ -2,14 +2,14 @@ import styles from './styles.module.css';
 import cn from 'classnames';
 import { useCallback } from "react";
 import { useEditorDispatch, useEditorSelector } from "../../store";
-import { Regime, selectCurrentRegime, setRegime } from "../../store/currentRegime";
+import { Regime, selectCurrentRegime, setRegime } from "../../store/currentProject/currentRegime";
 import { SelectArray } from "../../../components/inputs/SelectArray";
 
 export interface RegimesProps {
     className?: string;
 }
 
-export function RegimesSelect(props: RegimesProps) {
+export function RegimeSelect(props: RegimesProps) {
 
     const { className } = props;
 

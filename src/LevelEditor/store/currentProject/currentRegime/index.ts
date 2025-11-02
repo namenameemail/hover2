@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { EditorState } from "../index";
+import { AppState } from "../../types";
 
 export enum Regime {
     Tree = 'tree',
@@ -26,4 +26,4 @@ export const {
     setRegime,
 } = currentRegimeSlice.actions;
 
-export const selectCurrentRegime = (state: EditorState) => state.currentProject.currentRegime;
+export const selectCurrentRegime = (state: AppState) => state.currentProject.currentRegime;

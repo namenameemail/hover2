@@ -1,4 +1,6 @@
 
+export type AssetType = 'images' | 'fonts'
+
 export interface Asset {
     objectUrl: string
     name: string

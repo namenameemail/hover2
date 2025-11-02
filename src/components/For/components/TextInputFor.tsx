@@ -2,27 +2,15 @@ import { useForField } from "../context";
 import { useCallback } from "react";
 
 import {
-    SelectDrop,
-    SelectDropProps,
-    SelectButtonsEventData,
-    BlurEnterNumberInput,
-    BlurEnterInputProps,
     BlurEnterTextInput,
     BlurEnterTextInputProps,
-    DivDragHandler,
-    DragEvent,
-    DivDragWithPointerLock,
-    DivDragPointerLockHandler,
-    DivDragPointerLockHandlerProps,
-    BlurEnterTextInputWithSuggestionsProps,
-    BlurEnterTextInputWithSuggestions,
 } from "bbuutoonnss";
 
-export type BlurEnterTextInputForProps = {
+export type TextInputForProps = {
     name: string
 } & Omit<BlurEnterTextInputProps, 'onChange' | 'value' | 'changeOnEnter' | 'resetOnBlur'>
 
-export function BlurEnterTextInputFor<TValue = {}>(props: BlurEnterTextInputForProps) {
+export function TextInputFor<TValue = {}>(props: TextInputForProps) {
 
     const { name } = props;
     const { value, handleChange } = useForField<string>(name);
@@ -33,8 +21,7 @@ export function BlurEnterTextInputFor<TValue = {}>(props: BlurEnterTextInputForP
     return (
         <BlurEnterTextInput
             {...props}
-            changeOnEnter
-            resetOnBlur
+            changeOnChange
             value={value}
             onChange={handleInputChange}
         />

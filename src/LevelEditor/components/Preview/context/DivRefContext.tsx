@@ -1,100 +1,52 @@
-import { Context, createContext, PropsWithChildren, useCallback, useContext, useMemo, useRef, useState } from "react";
+import {
+    Context,
+    createContext,
+    PropsWithChildren, RefObject,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
 import { DivId } from "../../../store/currentProject/tree/types";
 import { DivRefService } from "../../../services/divRefService";
 
-export type ViewContextState = {
-    received: {
-        [id: string]: DivId[] // received
-    },
-    collected: DivId[] // collected
-    currentActiveCollectableId: DivId | null
-}
-export type ViewContextValue = {
-    state: ViewContextState
-    onCollect: (id: DivId, sourceReceiverId?: DivId) => void
-    onReceive: (receiverId: DivId) => void
-    onSetActiveCollectable: (id: DivId) => void
+export type DivRefContextValue = {
+    refService: RefObject<DivRefService>
 
 }
 
-export const ViewContext = createContext<ViewContextValue | null>(null);
+export const DivRefContext = createContext<DivRefContextValue | null>(null);
 
-export type ViewProviderProps = {}
+export type DivRefProviderProps = {}
 
-const initialState = {
-    received: {},
-    collected: [],
-    currentActiveCollectableId: null
-};
+export function DivRefProvider(props: PropsWithChildren<DivRefProviderProps>) {
+    const refService = useRef<DivRefService | null>(null);
 
-export function ViewProvider(props: PropsWithChildren<ViewProviderProps>) {
-    const refService = useRef(new DivRefService());
+    const [isActive, setIsActive] = useState(false)
+
+    useEffect(() => {
+        refService.current = new DivRefService()
+        setIsActive(true)
+    }, [])
 
     const { children } = props;
 
-    const [state, setState] = useState<ViewContextState>(initialState);
-
-    const onCollect = useCallback((id: DivId, sourceReceiverId?: DivId) => {
-        setState(state => ({
-            ...state,
-            collected: [...state.collected, id],
-            ...(sourceReceiverId ? {
-                received: {
-                    ...state.received,
-                    [sourceReceiverId]: state.received[sourceReceiverId].filter(receivedId => receivedId !== id)
-                }
-            } : {})
-        }));
-    }, []);
-
-    const onReceive = useCallback((receiverSource: DivId) => {
-        setState(state => {
-            if (state.currentActiveCollectableId) {
-                return {
-                    ...state,
-                    collected: state.collected.filter(collectedId => collectedId !== state.currentActiveCollectableId),
-                    received: {
-                        ...state.received,
-                        [receiverSource]: [...state.received[receiverSource], state.currentActiveCollectableId]
-                    }
-                };
-            } else {
-                return state;
-            }
-        });
-    }, []);
-
-    const onSetActiveCollectable = useCallback((id: DivId) => {
-        setState(state => ({
-            ...state,
-            currentActiveCollectableId: id
-        }));
-    }, []);
-
     const value = useMemo(() => ({
-        state,
-        onCollect,
-        onReceive,
-        onSetActiveCollectable,
         refService
-    }), [refService, onCollect, onReceive, state]);
+    }), [refService]);
 
     return (
-        <ViewContext.Provider value={value}>{children}</ViewContext.Provider>
+        <DivRefContext.Provider value={value}>{isActive ? children : null}</DivRefContext.Provider>
     );
 }
 
-export function useViewContext(): (ViewContextValue | {}) & { isActive: boolean } {
+export function useDivRefContext(): DivRefContextValue {
 
-    const context = useContext<ViewContextValue>(
-        (ViewContext as unknown) as Context<ViewContextValue>
-    );
 
-    if (!context) {
-        return {
-            isActive: false
-        };
-    }
-
-    return { ...context, isActive: true };
+    return useContext(DivRefContext) as DivRefContextValue;
+    // делаем приведение типа потому что выше сделано так,
+    // что потомки не рендерятся пока не создастся контекст
+    // чтобы не пришлось делать проерки на наличие контекста
 }

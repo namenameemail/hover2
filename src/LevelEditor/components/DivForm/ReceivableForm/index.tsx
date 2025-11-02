@@ -1,132 +1,173 @@
-import styles from './styles.module.css';
 import cn from 'classnames';
-import { BlurEnterTextInput } from 'bbuutoonnss';
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useEditorDispatch, useEditorSelector } from "../../store";
-// @ts-ignore
-import { saveAs } from 'file-saver';
-import { forField } from "../../../components/For/hoc/forField";
-import { useReadAssets } from "../Assets/hooks/useReadAssets";
 import {
+    CollectableParameters,
+    DivBehaviourParameters,
+    DivPositionParameters,
+    DivStyleParameters, ReceivableCollectableParameters, ReceiverParameters,
+    SizeUnit,
+    Vec
+} from "../../../store/currentProject/tree/types";
+import {
+    BlurEnterNumberInputFor,
+    BlurEnterTextInputFor,
+    CheckboxFor,
+    For,
+    NumberDragPointerLockFor,
+} from "../../../../components/For";
+import { SelectArrayFor } from "../../../../components/For/components/SelectArrayFor";
+import { blendModes, borderTypes, interactionEvent, sizeUnits } from "../../../const";
+import React, { useCallback } from "react";
+import {
+    deleteDiv,
+    divDown,
+    divUp,
+    selectDivByIdWithParentAngle,
+    selectTreeRootId,
+    selectOrderPathById,
+    selectParentDivById,
+    updateDivStyleParameters,
+    updateDivPositionParameters,
+    updateDivBehaviourParameters,
     selectActiveDivId,
-    selectCollectableIds,
-    selectIdsPathById,
-    selectTreeRootId
-} from "../../store/currentProject/tree";
-import { DivId } from "../../store/currentProject/tree/types";
-import { EditDiv } from "../EditDiv";
-import { getDivSizeById } from "../EditDiv/refService";
-import { ViewDiv } from "../ViewDiv";
+    selectIdsPathById, setDivReceivableCollectableInitialParameters, updateDivReceiverParameters
+} from "../../../store/currentProject/tree";
+import { useEditorDispatch, useEditorSelector } from "../../../store";
+// import { getDivSizeById, refService } from "../../EditDiv/refService";
+import { ImageSelectFor } from "../../ImageSelect";
+import { FontSelectFor } from "../../FontSelect";
+import styles from '../styles.module.css';
+import { NumberUnitDragPLInputFor } from "../../../../components/For/components/NumberUnitDragPLInputFor";
+import { Vec2NumberUnitInputDragFor } from "../../../../components/inputs/Vec2NumberUnitInputDrag";
+import { CollectableSelectFor } from "../../CollectableSelect";
+import { ViewDiv } from "../../ViewDiv";
+import { ReceivableCollectableForm } from "../ReceivableCollectableForm";
+import { useDivRefContext } from "../../Preview/context/DivRefContext";
 
-export interface CollectableSelectProps {
+export interface ReceivableFormProps {
     className?: string;
-    name: string;
-    value: DivId[];
-    placeholder?: string;
-    title?: string;
-    onChange?: (value: DivId[], name: string) => void;
+    id: string;
+
 }
 
-export function CollectableSelect(props: CollectableSelectProps) {
+
+const allUnits = Object.values(SizeUnit);
+const pxUnit = [SizeUnit.px];
+const shadowUnits = [SizeUnit.px, SizeUnit.vw, SizeUnit.vh];
+
+export function ReceivableForm(props: ReceivableFormProps) {
+
+    const { className, id } = props;
+    const rootId = useEditorSelector(selectTreeRootId);
+
+    const divRefContext = useDivRefContext();
+    const { refService: { current: refService } } = divRefContext;
+    const getRootSize = refService?.getDivSizeById(rootId) as () => Vec;
+
 
     const activeElementId = useEditorSelector(selectActiveDivId);
     const activePath = useEditorSelector(selectIdsPathById(activeElementId as string));
-    const rootId = useEditorSelector(selectTreeRootId);
 
-    const { className, onChange, value, name, placeholder, title } = props;
+    const parentDiv = useEditorSelector(selectParentDivById(id));
 
-    const [focused, setFocused] = useState(false);
-    const [listFocused, setListFocused] = useState(false);
+    const { div: state, parentAngle } = useEditorSelector(selectDivByIdWithParentAngle(id));
 
-    const collectableIds = useEditorSelector(selectCollectableIds);
+    const path = useEditorSelector(selectOrderPathById(id));
 
-    //
-    // const handleTextChange = useCallback((value: string) => {
-    //     setText(value)
-    //     console.log(1111, value)
-    //     onChange?.(value, name);
-    // }, [onChange, name]);
-    //
-    //
-    // const handleImageClick = useCallback((imageId: number) => {
-    //     onChange?.(imageId, name);
-    // }, [onChange, name]);
+    const styleParameters = state?.styleParameters || {} as DivStyleParameters;
+    const positionParameters = state?.positionParameters || {} as DivPositionParameters;
+    const behaviourParameters = state?.behaviourParameters || {} as DivBehaviourParameters; // чето сделать с приведением
+    const { ref: parentDivRef } = refService?.refs[state?.parent as string] || {};
+    const { ref: currentDivRef } = refService?.refs[state?.id as string] || {};
 
-    const handleFocus = useCallback(() => {
-        setFocused(true);
-    }, []);
-    const handleBlur = useCallback(() => {
-        setFocused(false);
-    }, []);
+    const dispatch = useEditorDispatch();
 
-    const handleEnter = useCallback(() => {
-        setListFocused(true);
-    }, []);
-    const handleLeave = useCallback(() => {
-        setListFocused(false);
-    }, []);
+    const handleDivStyleParamsChange = useCallback((params: DivStyleParameters, name?: string, isIntermediate?: boolean) => {
+        dispatch(updateDivStyleParameters({ id, params, nohistory: isIntermediate }));
+    }, [id, styleParameters]);
+    const handleDivPosParamsChange = useCallback((params: DivPositionParameters, name?: string, isIntermediate?: boolean) => {
+        dispatch(updateDivPositionParameters({ id, params, nohistory: isIntermediate }));
+    }, [id, styleParameters]);
+    const handleDivBehaveParamsChange = useCallback((params: DivBehaviourParameters, name?: string, isIntermediate?: boolean) => {
+        dispatch(updateDivBehaviourParameters({ id, params, nohistory: isIntermediate }));
+    }, [id, styleParameters]);
+    const handleCollectParamsChange = useCallback((collectableParameters: CollectableParameters, name?: string, isIntermediate?: boolean) => {
+        dispatch(updateDivBehaviourParameters({
+            id,
+            params: { ...behaviourParameters, collectableParameters },
+            nohistory: isIntermediate
+        }));
+    }, [id, behaviourParameters]);
 
-    const handleSelect = useCallback((id: string) => {
-        onChange?.(
-            [
-                ...(value?.filter((valueId) => valueId !== id) || []),
-                id
-            ],
-            name
-        );
-    }, [onChange, name, value]);
+    const handleReceiverParamsChange = useCallback((receiverParameters: ReceiverParameters, name?: string, isIntermediate?: boolean) => {
+        console.log(666, receiverParameters)
+        dispatch(updateDivReceiverParameters({
+            id,
+            params: receiverParameters,
+            nohistory: isIntermediate
+        }));
+    }, [id]);
 
-    const handleRemove = useCallback((id: string) => {
-        onChange?.(
-            [
-                ...(value?.filter((valueId) => valueId !== id) || []),
-            ],
-            name
-        );
-    }, [onChange, name, value]);
 
+    const getParentSize = useCallback(() => {
+        const rootSize: Vec = getRootSize();
+
+        const { borderWidth: parentBorderWidth = [0, SizeUnit.px] } = parentDiv?.styleParameters || {};
+        const parentSize: Vec = parentDivRef?.current
+            ? [parentDivRef.current.offsetWidth - 2 * parentBorderWidth[0], parentDivRef.current.offsetHeight - 2 * parentBorderWidth[0]]
+            : rootSize;
+
+        return parentSize;
+    }, [parentDiv, parentDivRef]);
+
+    const getCurrentSize = useCallback(() => {
+        const rootSize: Vec = getRootSize();
+
+        const { borderWidth: parentBorderWidth = [0, SizeUnit.px] } = styleParameters || {};
+        const currentSize: Vec = currentDivRef?.current
+            ? [currentDivRef.current.offsetWidth - 2 * parentBorderWidth[0], currentDivRef.current.offsetHeight - 2 * parentBorderWidth[0]]
+            : rootSize;
+
+        return currentSize;
+    }, [styleParameters, currentDivRef]);
+
+    const handleDelete = useCallback(() => {
+        dispatch(deleteDiv({ id }));
+    }, [id]);
+    const handleUp = useCallback(() => {
+        dispatch(divUp({ id }));
+    }, [id]);
+    const handleDown = useCallback(() => {
+        dispatch(divDown({ id }));
+    }, [id]);
+
+    const handleAdd = useCallback((collectableId: string) => {
+        dispatch(setDivReceivableCollectableInitialParameters({ id, collectableId }));
+    }, [id]);
+
+
+    const isRoot = !state?.parent;
     return (
-        <div
-            className={cn(styles.collectableSelect, className)}
-
-            onMouseEnter={handleEnter}
-            onMouseLeave={handleLeave}
-        >
-            <div
-                className={styles.value}
-            >
-                {value?.map((divId) => {
+        <div className={cn(className, styles.divFormContainer)}>
+            <div className={styles.header}>receiver</div>
+            <CheckboxFor className={styles.checkbox} name={'isReceiver'} text={'receiver'}/>
+            {
+                behaviourParameters.receiverParameters.receivableCollectables?.map((divId) => {
                     return (
-                        <ViewDiv
-                            isSelectorItem
-                            id={divId}
-                            activePath={activePath}
-                            onClick={handleRemove}
-                        />
+                        <ReceivableCollectableForm key={divId} collectableId={divId} id={id}/>
                     );
-                })}
-            </div>
-            {/*{focused || listFocused ? 1 : 2}*/}
-            {(focused || listFocused || true) && (
-                <div
-                    className={styles.allCollectables}
+                })
+            }
+            {behaviourParameters.isReceiver && (
+                <For<ReceiverParameters>
+                    value={behaviourParameters.receiverParameters}
+                    onChange={handleReceiverParamsChange}
+                    className={cn(styles.divForm, styles.receiverForm)}
                 >
-                    {collectableIds.map((divId, index) => {
-                        return (
-                            <ViewDiv
-                                onClick={handleSelect}
-                                isSelectorItem
-                                id={divId}
-                                isRoot
-                                activePath={activePath}
-                            />
-                        );
-                    })}
-                </div>
-            )}
 
+                    <CollectableSelectFor onAdd={handleAdd} name={'receivableCollectables'}/>
+
+                </For>)}
         </div>
     );
 }
 
-export const CollectableSelectFor = forField<DivId[], Omit<CollectableSelectProps, 'value' | 'onChange'>>(CollectableSelect);

@@ -1,7 +1,13 @@
 import { CSSProperties } from "react";
-import { DivParameters, SizeUnit, Vec } from "../../store/divTree/types";
-import { AssetImage } from "../../store/assets/types";
-import { getNumberUnitCssValue, getVec2NumberUnitCssValue } from "../../utils/css";
+import {
+    DivBehaviourParameters,
+    DivPositionParameters,
+    DivStyleParameters,
+    SizeUnit,
+    Vec
+} from "../../../store/currentProject/tree/types";
+import { Asset } from "../../../store/currentProject/assets/types";
+import { getNumberUnitCssValue, getVec2NumberUnitCssValue } from "../../../utils/css";
 
 export interface DivStyles {
     origin: CSSProperties,
@@ -26,9 +32,12 @@ export const getSize = (value: number, unit: SizeUnit, rootSize: Vec, neg?: bool
 };
 
 export type StylesConfig = {
-    state: DivParameters,
+    styleParameters: DivStyleParameters
+    positionParameters: DivPositionParameters
+    behaviourParameters: DivBehaviourParameters
     isBlendActive: boolean,
-    images: AssetImage[],
+    images: Asset[],
+    fonts: Asset[],
     rootSize: Vec,
     isRoot?: boolean
     isInventoryItem?: boolean
@@ -36,30 +45,46 @@ export type StylesConfig = {
 
 export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
     const {
-        state,
+        positionParameters,
+        behaviourParameters,
+        styleParameters,
         isBlendActive,
         images,
+        fonts,
         rootSize,
         isRoot,
         isInventoryItem,
     } = stylesConfig;
 
     const {
-        color,
-        inventorySize = [[0, SizeUnit.px], [0, SizeUnit.px]],
         size = [[0, SizeUnit.px], [0, SizeUnit.px]],
-        borderWidth = [0, SizeUnit.px],
         startPoint = [[0, SizeUnit.px], [0, SizeUnit.px]],
+        angle = 0,
+    } = positionParameters;
+
+    const {
+        collectableParameters: {
+            inventorySize = [[0, SizeUnit.px], [0, SizeUnit.px]],
+        }
+    } = behaviourParameters;
+
+    const {
+        color,
+        borderWidth = [0, SizeUnit.px],
         shadowXYOffset = [[0, SizeUnit.px], [0, SizeUnit.px]],
-        backgroundImageName,
+        backgroundImageId,
         textShadowXYOffset = [[0, SizeUnit.px], [0, SizeUnit.px]],
         textPosition = [[0, SizeUnit.px], [0, SizeUnit.px]],
         backgroundPosition,
         backgroundRepeat,
         backgroundSize,
-    } = state;
+        fontId,
+    } = styleParameters;
 
-    const imageBG = backgroundImageName ? images.find(({ name }) => name === backgroundImageName)?.objectUrl || '' : '';
+    const imageBG = backgroundImageId ? images.find(({ id }) => id === backgroundImageId)?.objectUrl || '' : '';
+
+    const fontFamily = fontId ? fonts.find(({ id }) => id === fontId)?.name || '' : '';
+
     const width = `calc(${getSize(size[0][0], size[0][1], rootSize)} + ${2 * borderWidth[0]}${borderWidth[1] || SizeUnit.px})`,
         height = `calc(${getSize(size[1][0], size[1][1], rootSize)} + ${2 * borderWidth[0]}${borderWidth[1] || SizeUnit.px})`,
         left = `calc(${getSize(startPoint[0][0], startPoint[0][1], rootSize)} - ${getNumberUnitCssValue(borderWidth)})`,
@@ -67,11 +92,15 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
     const inventoryWidth = `calc(${getSize(inventorySize[0][0], inventorySize[0][1], rootSize)})`,
         inventoryHeight = `calc(${getSize(inventorySize[1][0], inventorySize[1][1], rootSize)})`;
 
+    // if (isInventoryItem) {
+    //
+    //     console.log(222222, inventoryWidth, inventorySize[0][0], inventorySize[0][1], rootSize)
+    // }
     const origin = isInventoryItem ? {
         width: inventoryWidth,
         height: inventoryHeight,
-        zIndex: state.zIndex,
-        mixBlendMode: isBlendActive ? state.blendMode : 'normal',
+        zIndex: styleParameters.zIndex,
+        mixBlendMode: isBlendActive ? styleParameters.blendMode : 'normal',
         position: (isRoot || isInventoryItem) ? 'relative' : 'absolute',
         display: 'flex',
     } as CSSProperties : {
@@ -79,8 +108,8 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         height,
         left,
         top,
-        zIndex: state.zIndex,
-        mixBlendMode: isBlendActive ? state.blendMode : 'normal',
+        zIndex: styleParameters.zIndex,
+        mixBlendMode: isBlendActive ? styleParameters.blendMode : 'normal',
         position: (isRoot || isInventoryItem) ? 'relative' : 'absolute',
         display: 'flex',
     } as CSSProperties;
@@ -90,8 +119,8 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         height: '100vmax',
         right: '100%',
         bottom: '100%',
-        zIndex: state.zIndex,
-        mixBlendMode: isBlendActive ? state.blendMode : 'normal',
+        zIndex: styleParameters.zIndex,
+        mixBlendMode: isBlendActive ? styleParameters.blendMode : 'normal',
         position: 'absolute',
         outline: '1px dotted white',
         border: '2px dotted black',
@@ -143,12 +172,12 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         top: 0,
         position: 'relative',
         boxSizing: 'border-box',
-        transform: `rotate(${state.angle}deg)`,
-        borderWidth: getNumberUnitCssValue(state.borderWidth),
-        borderRadius: getNumberUnitCssValue(state.borderRadius),
-        borderColor: state.borderColor,
-        borderStyle: state.borderStyle,
-        boxShadow: `${state.shadowInset ? 'inset ' : ''}${getVec2NumberUnitCssValue(shadowXYOffset, SizeUnit.px)} ${getNumberUnitCssValue(state.shadowBlur)} ${getNumberUnitCssValue(state.shadowSpread)} ${state.shadowColor}`,
+        transform: `rotate(${angle}deg)`,
+        borderWidth: getNumberUnitCssValue(styleParameters.borderWidth),
+        borderRadius: getNumberUnitCssValue(styleParameters.borderRadius),
+        borderColor: styleParameters.borderColor,
+        borderStyle: styleParameters.borderStyle,
+        boxShadow: `${styleParameters.shadowInset ? 'inset ' : ''}${getVec2NumberUnitCssValue(shadowXYOffset, SizeUnit.px)} ${getNumberUnitCssValue(styleParameters.shadowBlur)} ${getNumberUnitCssValue(styleParameters.shadowSpread)} ${styleParameters.shadowColor}`,
         backgroundImage: imageBG ? `url(${imageBG})` : undefined,
         backgroundPosition,
         backgroundRepeat,
@@ -162,16 +191,16 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
     } as CSSProperties;
 
     const text = {
-        fontSize: state.fontSize?.join('') || '',
-        fontFamily: "'" + state.font + "'",
-        fontStyle: state.fontStyle,
-        fontWeight: state.fontWeight,
-        color: state.textColour,
+        fontSize: styleParameters.fontSize?.join('') || '',
+        fontFamily: "'" + fontFamily + "'",
+        fontStyle: styleParameters.fontStyle,
+        fontWeight: styleParameters.fontWeight,
+        color: styleParameters.textColour,
         position: 'absolute',
         left: [textPosition[0][0], textPosition[0][1] || SizeUnit.px].join(''),
         top: [textPosition[1][0], textPosition[1][1] || SizeUnit.px].join(''),
         pointerEvents: 'none',
-        textShadow: `${getVec2NumberUnitCssValue(textShadowXYOffset, SizeUnit.px, ' ')} ${[state.textShadowBlur?.[0] || 0, state.textShadowBlur?.[1] || SizeUnit.px].join('')} ${state.textShadowColor}`
+        textShadow: `${getVec2NumberUnitCssValue(textShadowXYOffset, SizeUnit.px, ' ')} ${[styleParameters.textShadowBlur?.[0] || 0, styleParameters.textShadowBlur?.[1] || SizeUnit.px].join('')} ${styleParameters.textShadowColor}`
     } as CSSProperties;
 
     return { origin, pointerOrigin, main, text, borderInactive, children, borderMain, borderOrigin, borderLeaf };

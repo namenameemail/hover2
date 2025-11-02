@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { EditorParams } from "./types";
-import { EditorState } from "../index";
+import { AppState } from "../../types";
 
 const initialState: EditorParams = {
     showInactivePath: false,
@@ -23,4 +23,4 @@ export const {
     setEditorParams
 } = editorParamsSlice.actions;
 
-export const selectEditorParams = (state: EditorState) => state.currentProject.editorParams;
+export const selectEditorParams = (state: AppState) => state.currentProject.editorParams;

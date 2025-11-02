@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { GameParams } from "./types";
-import { EditorState } from "../index";
+import { AppState } from "../../types";
 
 const initialState: GameParams = {
     backgroundColor: 'lightgrey',
@@ -20,4 +20,4 @@ export const {
     setGameParams
 } = gameParamsSlice.actions;
 
-export const selectGameParams = (state: EditorState) => state.currentProject.gameParams;
+export const selectGameParams = (state: AppState) => state.currentProject.gameParams;
