@@ -114,7 +114,6 @@ export function EditDiv(props: EditDivProps) {
             }}
             onMouseDown={handleMouseDown}
         >
-
             {!isRoot && !isInventoryItem && (<>
                 <Vec2NumberUnitDrag
                     name={'size'}

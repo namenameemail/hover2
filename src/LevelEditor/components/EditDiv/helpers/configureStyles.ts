@@ -23,12 +23,12 @@ export interface DivStyles {
 
 export const getSize = (value: number, unit: SizeUnit, rootSize: Vec, neg?: boolean) => {
     if (unit === SizeUnit.vw) {
-        return value / 100 * rootSize[0] + SizeUnit.px;
+        return (value / 100 * rootSize[0]).toFixed(0) + SizeUnit.px;
     }
     if (unit === SizeUnit.vh) {
-        return value / 100 * rootSize[1] + SizeUnit.px;
+        return (value / 100 * rootSize[1]).toFixed(0) + SizeUnit.px;
     }
-    return (neg ? -1 : 1) * value + unit;
+    return ((neg ? -1 : 1) * value).toFixed(0) + unit;
 };
 
 export type StylesConfig = {
@@ -85,6 +85,7 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
 
     const fontFamily = fontId ? fonts.find(({ id }) => id === fontId)?.name || '' : '';
 
+
     const width = `calc(${getSize(size[0][0], size[0][1], rootSize)} + ${2 * borderWidth[0]}${borderWidth[1] || SizeUnit.px})`,
         height = `calc(${getSize(size[1][0], size[1][1], rootSize)} + ${2 * borderWidth[0]}${borderWidth[1] || SizeUnit.px})`,
         left = `calc(${getSize(startPoint[0][0], startPoint[0][1], rootSize)} - ${getNumberUnitCssValue(borderWidth)})`,
@@ -92,6 +93,8 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
     const inventoryWidth = `calc(${getSize(inventorySize[0][0], inventorySize[0][1], rootSize)})`,
         inventoryHeight = `calc(${getSize(inventorySize[1][0], inventorySize[1][1], rootSize)})`;
 
+    console.log(222222, color, width);
+    // color, size[0][0], size[0][1], rootSize, getSize(size[0][0], size[0][1], rootSize), 2 * borderWidth[0], borderWidth[1],
     // if (isInventoryItem) {
     //
     //     console.log(222222, inventoryWidth, inventorySize[0][0], inventorySize[0][1], rootSize)
@@ -203,5 +206,6 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         textShadow: `${getVec2NumberUnitCssValue(textShadowXYOffset, SizeUnit.px, ' ')} ${[styleParameters.textShadowBlur?.[0] || 0, styleParameters.textShadowBlur?.[1] || SizeUnit.px].join('')} ${styleParameters.textShadowColor}`
     } as CSSProperties;
 
+    console.log(2222221, color, origin.width);
     return { origin, pointerOrigin, main, text, borderInactive, children, borderMain, borderOrigin, borderLeaf };
 };

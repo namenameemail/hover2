@@ -214,7 +214,7 @@ background: rgb(226, 226, 226);
     padding-left: 10px;
     box-sizing: border-box;
     background: lightgrey;
-gap: 20px;
+/* gap: 10px; */
 
 
 }
@@ -242,4 +242,6 @@ gap: 20px;
     padding-bottom: 20px;
     /* background: white; */
     background: lightgray;
+
+    background: linear-gradient(90deg, #f1f1f1, #d1d1d1);
 }

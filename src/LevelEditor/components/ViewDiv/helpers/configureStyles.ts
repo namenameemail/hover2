@@ -84,6 +84,7 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
     const inventoryWidth = `calc(${getSize(inventorySize[0][0], inventorySize[0][1], rootSize)})`,
         inventoryHeight = `calc(${getSize(inventorySize[1][0], inventorySize[1][1], rootSize)})`;
 
+    console.log(222222333, color, width, rootSize);
 
     const main = {
         backgroundColor: color,

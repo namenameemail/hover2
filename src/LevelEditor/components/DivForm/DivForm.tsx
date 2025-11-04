@@ -173,6 +173,7 @@ export function DivForm(props: DivFormProps) {
                         getRootSize={getRootSize}
                         getParentSize={getParentSize}
                         separator={' '}
+                        pointerLock
                     />
 
                     <NumberDragPointerLockFor name={'angle'} min={0}>
@@ -282,6 +283,8 @@ export function DivForm(props: DivFormProps) {
                     getRootSize={getRootSize}
                     getParentSize={getCurrentSize}
                     separator={' '}
+
+                    pointerLock
                 />
 
                 <NumberUnitDragPLInputFor

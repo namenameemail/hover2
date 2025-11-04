@@ -27,16 +27,16 @@ export function Preview(props: PreviewProps) {
 
 
     return (
-        <DivRefProvider>
-            <ViewProvider>
-                <ViewDiv
-                    // refService={refService}
-                    id={rootId}
-                    isRoot
-                    openActivePath={editorParams.openActivePath}
-                    activePath={activePath}
-                />
-            </ViewProvider>
-        </DivRefProvider>
+        // <DivRefProvider>
+        <ViewProvider>
+            <ViewDiv
+                // refService={refService}
+                id={rootId}
+                isRoot
+                openActivePath={editorParams.openActivePath}
+                activePath={activePath}
+            />
+        </ViewProvider>
+        // </DivRefProvider>
     );
 }

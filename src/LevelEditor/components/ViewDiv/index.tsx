@@ -5,7 +5,7 @@ import { getStyles, DivStyles } from "./helpers/configureStyles";
 import { useEditorSelector } from "../../store";
 import { selectFonts, selectImages } from "../../store/currentProject/assets";
 
-import { selectActiveDivId, selectDivById, selectIdsPathById } from "../../store/currentProject/tree";
+import { selectActiveDivId, selectDivById, selectIdsPathById, selectTreeRootId } from "../../store/currentProject/tree";
 import { useViewContext, ViewContextValue } from "../Preview/context/ViewContext";
 import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
 import { DivRefService } from "../../services/divRefService";
@@ -41,12 +41,12 @@ export function ViewDiv(props: ViewDivProps) {
         cycledDivsIds = [],
     } = props;
 
-    const divRefContext = useDivRefContext();
+    const rootId = useEditorSelector(selectTreeRootId);
+
     const viewContext = useViewContext();
 
     const isCycle = cycledDivsIds?.includes(id);
 
-    const { refService: { current: refService } } = divRefContext;
 
     const state = useEditorSelector(selectDivById(id));
 
@@ -63,8 +63,12 @@ export function ViewDiv(props: ViewDivProps) {
 
     const [divStyles, setDivStyles] = useState<DivStyles | null>(null);
 
+    const { refService } = useDivRefContext();
+    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+
+
     const resizeHandler = useCallback(() => {
-        const rootSize: Vec = [refService?.refs['']?.ref.current?.offsetWidth || 0, refService?.refs['']?.ref.current?.offsetHeight || 0];
+        const rootSize: Vec = getRootSize();
         setDivStyles(
             getStyles(
                 {
@@ -93,15 +97,15 @@ export function ViewDiv(props: ViewDivProps) {
         };
     }, [resizeHandler]);
 
-    const [divRef, setDivRef] = useDivRefRegistration(
-        refService,
-        id,
-        refService?.refs[id]?.parentAngle || 0//??    parentAngle
-    );
+    // const [divRef, setDivRef] = useDivRefRegistration(
+    //     refService.current,
+    //     id,
+    //     refService.current?.refs[id]?.parentAngle || 0//??    parentAngle
+    // );
 
     return (
         <DivHover
-            ref={setDivRef}
+            // ref={setDivRef}
             id={id}
             open={(openActivePath ? isActivePath : false) || (state.behaviourParameters.isOpen && !isCycle)}
             // open={state.behaviourParameters.isOpen}
