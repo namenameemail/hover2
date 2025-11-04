@@ -1,15 +1,11 @@
-import React, { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Div, DivId, ReceivableCollectableParameters, Vec } from "../../store/currentProject/tree/types";
-import { DivHover } from "../../../components/DivHover/DivHover";
+import React from "react";
 import { useEditorSelector } from "../../store";
-import { selectFonts, selectImages } from "../../store/currentProject/assets";
-import { selectActiveDivId, selectDivById, selectIdsPathById, selectTreeRootId } from "../../store/currentProject/tree";
-import styles from "../Layout/regimes/Tree/styles.module.css";
+import { selectActiveDivId, selectIdsPathById, selectTreeRootId } from "../../store/currentProject/tree";
 import { ViewDiv } from "../ViewDiv";
 import { selectEditorParams } from "../../store/currentProject/editorParams";
 import { ViewProvider } from "./context/ViewContext";
-import { DivRefService } from "../../services/divRefService";
 import { DivRefProvider } from "./context/DivRefContext";
+import { ReduxViewDataProvider } from "../ViewDiv/context/ReduxViewDataProvider";
 
 
 export interface PreviewProps {
@@ -27,16 +23,15 @@ export function Preview(props: PreviewProps) {
 
 
     return (
-        // <DivRefProvider>
-        <ViewProvider>
-            <ViewDiv
-                // refService={refService}
-                id={rootId}
-                isRoot
-                openActivePath={editorParams.openActivePath}
-                activePath={activePath}
-            />
-        </ViewProvider>
-        // </DivRefProvider>
+        <ReduxViewDataProvider>
+            <ViewProvider>
+                <ViewDiv
+                    id={rootId}
+                    isRoot
+                    openActivePath={editorParams.openActivePath}
+                    activePath={activePath}
+                />
+            </ViewProvider>
+        </ReduxViewDataProvider>
     );
 }

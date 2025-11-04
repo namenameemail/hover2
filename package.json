@@ -9,7 +9,9 @@
     "build2": "vite build",
     "preview": "vite preview",
     "test": "NODE_ENV=test jest",
-    "link-bbuutoonnss": "npm link bbuutoonnss"
+    "link-bbuutoonnss": "npm link bbuutoonnss",
+    "renderer:dev": "cd renderer && npm run dev",
+    "renderer:build": "cd renderer && npm run build"
   },
   "dependencies": {
     "@mantine/hooks": "^5.0.2",

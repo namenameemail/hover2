@@ -1,6 +1,5 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
-import { Button } from 'bbuutoonnss';
 import React, { useCallback, useRef, useState } from "react";
 import { useEditorSelector } from "../../store";
 import {
@@ -10,9 +9,11 @@ import {
 import JSZip from "jszip";
 // @ts-ignore
 import { saveAs } from 'file-saver';
-import { AssetFont, AssetImage } from "../../store/currentProject/assets/types";
+import { Asset } from "../../store/currentProject/assets/types";
 import { selectTreeRoot } from "../../store/currentProject/tree";
-import { Div } from "../../store/currentProject/tree/types";
+import { Div, DivById, DivId } from "../../store/currentProject/tree/types";
+import { AppState } from "../../store/types";
+import { store } from "../../store";
 import html from './index.html?raw';
 import { GameParams } from "../../store/currentProject/gameParams/types";
 import { selectGameParams } from "../../store/currentProject/gameParams";
@@ -32,7 +33,7 @@ const replace = (html: string, subString1: string, subString2: string) => {
     return text;
 };
 
-async function downloadTestZip(filename: string, title: string, images: AssetImage[], fonts: AssetFont[], root: Div, gameParams: GameParams) {
+async function downloadTestZip(filename: string, title: string, images: Asset[], fonts: Asset[], rootId: DivId, divById: DivById, gameParams: GameParams) {
     const zip = new JSZip();
 
     const canvasElement = document.createElement('canvas');
@@ -55,7 +56,9 @@ async function downloadTestZip(filename: string, title: string, images: AssetIma
 
     const site = zip.folder("site");
 
-    const dataString = JSON.stringify({ images, fonts, root, gameParams });
+    const dataString = JSON.stringify({ images, fonts, rootId, divById, gameParams });
+
+    console.log(dataString)
 
     const JSON_PLACEHOLDER = '{ "jsonPlaceHolder": "" }';
     const TITLE_PLACEHOLDER = '<!--title-placeholder-->';
@@ -91,6 +94,7 @@ export function Export(props: ExportProps) {
     const gameParams = useEditorSelector(selectGameParams);
     const images = useEditorSelector(selectImages);
     const fonts = useEditorSelector(selectFonts);
+    const divById = (store.getState() as AppState).currentProject.tree.present.div;
 
     const elRef = useRef<HTMLDivElement>(null);
 
@@ -103,8 +107,8 @@ export function Export(props: ExportProps) {
     }, 'mouseup');
 
     const onDownloadZip = useCallback(() => {
-        root && downloadTestZip(formState.fileName, formState.title, images, fonts, root, gameParams);
-    }, [formState, images, fonts, root, gameParams]);
+        root && downloadTestZip(formState.fileName, formState.title, images, fonts, root.id, divById, gameParams);
+    }, [formState, images, fonts, root, divById, gameParams]);
 
 
     const [open, setOpen] = useState(false);

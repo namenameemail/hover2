@@ -1,15 +1,11 @@
-import React, { CSSProperties, RefObject, useCallback, useEffect, useMemo, useState } from "react";
-import { Div, DivId, ReceivableCollectableParameters, Vec } from "../../store/currentProject/tree/types";
+import { useCallback, useEffect, useState } from "react";
+import { DivId, ReceivableCollectableParameters, Vec } from "../../store/currentProject/tree/types";
 import { DivHover } from "../../../components/DivHover/DivHover";
 import { getStyles, DivStyles } from "./helpers/configureStyles";
-import { useEditorSelector } from "../../store";
-import { selectFonts, selectImages } from "../../store/currentProject/assets";
-
-import { selectActiveDivId, selectDivById, selectIdsPathById, selectTreeRootId } from "../../store/currentProject/tree";
 import { useViewContext, ViewContextValue } from "../Preview/context/ViewContext";
-import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
-import { DivRefService } from "../../services/divRefService";
 import { useDivRefContext } from "../Preview/context/DivRefContext";
+import { useViewData } from "./context/ViewDataContext";
+import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
 
 
 export interface ViewDivProps {
@@ -22,7 +18,7 @@ export interface ViewDivProps {
     receiveParameters?: ReceivableCollectableParameters;
     openActivePath?: boolean;
     onClick?: (id: string) => void;
-    activePath: DivId[];
+    activePath?: DivId[];
     cycledDivsIds?: DivId[];
 }
 
@@ -41,25 +37,17 @@ export function ViewDiv(props: ViewDivProps) {
         cycledDivsIds = [],
     } = props;
 
-    const rootId = useEditorSelector(selectTreeRootId);
+    const { rootId, images, fonts, getDivById, getIdsPathById: getIdsPath } = useViewData();
+    const idPath = getIdsPath(id);
+    const state = getDivById(id);
 
     const viewContext = useViewContext();
 
     const isCycle = cycledDivsIds?.includes(id);
 
-
-    const state = useEditorSelector(selectDivById(id));
-
     const { styleParameters, children } = state;
 
-    const images = useEditorSelector(selectImages);
-    const fonts = useEditorSelector(selectFonts);
-    const activeElementId = useEditorSelector(selectActiveDivId);
-
-    const idPath = useEditorSelector(selectIdsPathById(id));
-
-    const isActiveLeaf = id === activeElementId;
-    const isActivePath = isRoot ? true : activePath.includes(id);
+    const isActivePath = isRoot ? true : !!activePath?.includes(id);
 
     const [divStyles, setDivStyles] = useState<DivStyles | null>(null);
 
@@ -97,18 +85,17 @@ export function ViewDiv(props: ViewDivProps) {
         };
     }, [resizeHandler]);
 
-    // const [divRef, setDivRef] = useDivRefRegistration(
-    //     refService.current,
-    //     id,
-    //     refService.current?.refs[id]?.parentAngle || 0//??    parentAngle
-    // );
+    const [divRef, setDivRef] = useDivRefRegistration(
+        refService.current,
+        id,
+        refService.current?.refs[id]?.parentAngle || 0//??    parentAngle
+    );
 
     return (
         <DivHover
-            // ref={setDivRef}
+            ref={setDivRef}
             id={id}
             open={(openActivePath ? isActivePath : false) || (state.behaviourParameters.isOpen && !isCycle)}
-            // open={state.behaviourParameters.isOpen}
             style={divStyles?.main}
             openEvent={state.behaviourParameters.openEvent}
             closeEvent={state.behaviourParameters.closeEvent}

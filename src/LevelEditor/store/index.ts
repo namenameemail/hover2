@@ -26,3 +26,4 @@ export type AppDispatch = typeof store.dispatch
 
 export const useEditorDispatch: () => AppDispatch = useDispatch;
 export const useEditorSelector: TypedUseSelectorHook<AppState> = useSelector;
+// export const useViewSelector: TypedUseSelectorHook<AppState>

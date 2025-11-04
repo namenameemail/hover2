@@ -4,6 +4,7 @@ export const PATH_SPLITTER = '-'
 
 
 export const defaultDivStyleParameters = {
+    background: ' ',
     fontSize: [14, SizeUnit.px] as NumberUnit,
     openEvent: InteractionEvent.mouseEnter,
     closeEvent: InteractionEvent.mouseLeave,
