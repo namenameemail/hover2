@@ -7,7 +7,8 @@ import {
     useState,
     MouseEvent,
     forwardRef,
-    useImperativeHandle, useRef, RefObject
+    useImperativeHandle, useRef, RefObject,
+    RefCallback
 } from "react";
 import cn from 'classnames';
 import { DivId, InteractionEvent } from "../../LevelEditor/store/currentProject/tree/types";
@@ -37,6 +38,7 @@ export interface DivHoverProps extends Omit<HTMLProps<HTMLDivElement>, 'color' |
 
     id: string
     path?: string
+    divRef: RefCallback<HTMLDivElement>
 }
 
 export interface DivHoverInterface {
@@ -44,7 +46,7 @@ export interface DivHoverInterface {
 }
 
 // export const DivHover = forwardRef<DivHoverInterface, DivHoverProps>(function(props: DivHoverProps, ref) {
-export const DivHover = (function(props: DivHoverProps) {
+export const DivHover = (function (props: DivHoverProps) {
 
     const {
         path, id,
@@ -74,6 +76,8 @@ export const DivHover = (function(props: DivHoverProps) {
         onClick,
 
         style: propsStyle,
+
+        divRef,
 
         ...restProps
     } = props;
@@ -185,6 +189,7 @@ export const DivHover = (function(props: DivHoverProps) {
             onDoubleClick={handleDoubleClick}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseleave}
+            ref={divRef}
         >
             {isIn || open ? children : null}
             {/*{true ? children : null}*/}

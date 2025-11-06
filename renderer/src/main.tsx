@@ -43,7 +43,13 @@ function App() {
         }),
         [gameParams]
     );
+    // костыль чтобы элементы зависимые от размера корня перерисовались когда реф рута получен
+    useEffect(() => {
+        setTimeout(() => {
 
+            window.dispatchEvent(new Event('resize'));
+        }, 1000)
+    }, [])
 
 
     return data && (

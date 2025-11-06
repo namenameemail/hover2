@@ -1,3 +1,4 @@
+import React from "react";
 import { LevelEditor } from "./LevelEditor";
 import styles from "./app.module.css";
 import "./LevelEditor/services/db";

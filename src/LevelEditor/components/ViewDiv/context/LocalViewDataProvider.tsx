@@ -3,6 +3,7 @@ import { ViewDataProvider, ViewDataContextValue } from './ViewDataContext'
 import { RenderingData } from '../../Export/export.types'
 import { Div, DivById } from '../../../store/currentProject/tree/types'
 import { getIdsPathById } from '../../../utils/tree'
+import { Asset } from '../../../store/currentProject/assets/types'
 
 export interface LocalViewDataProviderProps {
     children: React.ReactNode
@@ -26,7 +27,9 @@ export function LocalViewDataProvider({ children, data }: LocalViewDataProviderP
         getIdsPathById: (id: string) => {
             return getIdsPathById(divById, id)
         },
+        getImagePath: (image: Asset) => `images/${image.name}`
     }), [rootId, images, fonts, divById])
+
 
     return <ViewDataProvider value={value}>{children}</ViewDataProvider>
 }

@@ -21,6 +21,7 @@ export class DivRefService {
     }
 
     getDivSizeById = (elementId: DivId): Vec => {
+        console.log(44444, elementId, this.refs)
         return [this.refs[elementId]?.ref.current?.offsetWidth || 0, this.refs[elementId]?.ref.current?.offsetHeight || 0];
     };
 }

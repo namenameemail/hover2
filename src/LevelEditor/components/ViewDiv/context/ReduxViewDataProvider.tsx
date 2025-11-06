@@ -5,6 +5,7 @@ import { selectTreeRootId, selectDivById, selectIdsPathById } from '../../../sto
 import { selectImages, selectFonts } from '../../../store/currentProject/assets'
 import { AppState } from '../../../store/types'
 import { store } from '../../../store'
+import { Asset } from '../../../store/currentProject/assets/types'
 
 export function ReduxViewDataProvider({ children }: { children: React.ReactNode }) {
     const rootId = useEditorSelector(selectTreeRootId)
@@ -23,6 +24,7 @@ export function ReduxViewDataProvider({ children }: { children: React.ReactNode 
             const state = store.getState() as AppState
             return selectIdsPathById(id)(state)
         },
+        getImagePath: (image: Asset) => image.objectUrl
     }), [rootId, images, fonts])
 
     return <ViewDataProvider value={value}>{children}</ViewDataProvider>

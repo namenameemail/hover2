@@ -29,6 +29,7 @@ export type StylesConfig = {
     isSelectorItem?: boolean
     isReceivedDiv?: boolean
     receiveParameters?: ReceivableCollectableParameters;
+    getImagePath: (image: Asset) => string
 }
 
 export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
@@ -45,6 +46,7 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         isSelectorItem,
         isReceivedDiv,
         receiveParameters,
+        getImagePath
     } = stylesConfig;
 
 
@@ -74,7 +76,9 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         zIndex,
     } = styleParameters;
 
-    const imageBG = backgroundImageId ? images.find(({ id }) => id === backgroundImageId)?.objectUrl || '' : '';
+    const bgImageAsset = images.find(({ id }) => id === backgroundImageId);
+
+    const imageBG = bgImageAsset ? getImagePath(bgImageAsset) : '';//backgroundImageId ? images.find(({ id }) => id === backgroundImageId)?.objectUrl || '' : '';
     const fontFamily = fontId ? fonts.find(({ id }) => id === fontId)?.name || '' : '';
 
     const width = `calc(${getSize(size[0][0], size[0][1], rootSize)} + ${2 * borderWidth[0]}${borderWidth[1] || SizeUnit.px})`,

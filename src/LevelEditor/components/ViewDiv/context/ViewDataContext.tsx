@@ -8,6 +8,7 @@ export interface ViewDataContextValue {
     fonts: Asset[]
     getDivById: (id: string) => Div
     getIdsPathById: (id: string) => DivId[]
+    getImagePath: (image: Asset) => string
 }
 
 const ViewDataContext = createContext<ViewDataContextValue | null>(null)

@@ -35,7 +35,7 @@ export function Inventory(props: InventoryProps) {
     // }, []);
 
     const getInventorySize = useCallback(() => {
-        const rootSize: Vec = getRootSize();
+        const rootSize = getRootSize() || [0, 0];
 
         // const { borderWidth: parentBorderWidth = [0, SizeUnit.px] } = inventoryParameters;
         const parentSize: Vec = divRef?.current

@@ -37,7 +37,7 @@ export function ViewDiv(props: ViewDivProps) {
         cycledDivsIds = [],
     } = props;
 
-    const { rootId, images, fonts, getDivById, getIdsPathById: getIdsPath } = useViewData();
+    const { rootId, images, fonts, getDivById, getIdsPathById: getIdsPath, getImagePath } = useViewData();
     const idPath = getIdsPath(id);
     const state = getDivById(id);
 
@@ -72,6 +72,7 @@ export function ViewDiv(props: ViewDivProps) {
                     isSelectorItem,
                     isReceivedDiv,
                     receiveParameters,
+                    getImagePath,
                 }
             )
         );
@@ -93,7 +94,7 @@ export function ViewDiv(props: ViewDivProps) {
 
     return (
         <DivHover
-            ref={setDivRef}
+            divRef={setDivRef}
             id={id}
             open={(openActivePath ? isActivePath : false) || (state.behaviourParameters.isOpen && !isCycle)}
             style={divStyles?.main}
