@@ -51,7 +51,9 @@ export type DivStyleParameters = {
     backgroundImageId?: number
     backgroundRepeat?: string
     backgroundPosition?: string
-    backgroundSize?: string
+    isBackgroundSizeStereo?: boolean
+    backgroundSize?: Vec2NumberUnit
+    backgroundSizeMono?: NumberUnit
 }
 
 export type DivBehaviourParameters = {
@@ -67,15 +69,15 @@ export type DivBehaviourParameters = {
     isOpen?: boolean // всегда открыт
     // openConditions?: Condition
 
-// COLLECTABLE
+    // COLLECTABLE
     isCollectable: boolean
     collectableParameters: CollectableParameters
 
-// RECEIVER
+    // RECEIVER
     isReceiver: boolean
     receiverParameters: ReceiverParameters
 
-// TEMPLATE
+    // TEMPLATE
     isTemplate: boolean
     templateParameters: TemplateParameters
 }
