@@ -3,7 +3,7 @@ import cn from 'classnames';
 import { ComponentType, useCallback } from "react";
 import { useEditorDispatch, useEditorSelector } from "../../store";
 import { Regime, selectCurrentRegime } from "../../store/currentProject/currentRegime";
-import { TreeRegime } from "./regimes/Tree";
+import { TreeRegime } from "./regimes/Tree/Tree";
 import { TemplateRegime } from "./regimes/Template";
 
 const ComponentByRegime: Record<string, ComponentType> = {

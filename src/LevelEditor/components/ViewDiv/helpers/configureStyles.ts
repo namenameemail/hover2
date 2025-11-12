@@ -127,7 +127,7 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         backgroundImage: imageBG ? `url(${imageBG})` : undefined,
         backgroundPosition,
         backgroundRepeat,
-        backgroundSize,
+        backgroundSize: backgroundSize && getVec2NumberUnitCssValue(backgroundSize, SizeUnit.px),
     } as CSSProperties;
 
 

@@ -87,6 +87,8 @@
 
 .fileInput {
 
+    background: red;
+
     padding: 0 10px 3px;
     border-bottom: 1px solid black;
     width: 100%;

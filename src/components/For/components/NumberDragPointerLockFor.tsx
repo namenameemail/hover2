@@ -15,11 +15,12 @@ export interface NumberDragPointerLockForProps {
     direction?: NumberDragForDirection;
     min?: number;
     children?: ReactNode
+    pointerLock?: boolean
 }
 
 export function NumberDragPointerLockFor(props: NumberDragPointerLockForProps) {
 
-    const { name, text, angle, min, className, direction = NumberDragForDirection.ny, children } = props;
+    const { pointerLock, name, text, angle, min, className, direction = NumberDragForDirection.ny, children } = props;
     const { value, handleChange } = useForField<number>(name);
 
     const handleDragChange = useCallback(({ x, y, isDragEnd }: DragEvent, e: MouseEvent, savedValue: number = 0) => {
@@ -39,6 +40,7 @@ export function NumberDragPointerLockFor(props: NumberDragPointerLockForProps) {
             saveValue={value}
             onChange={handleDragChange}
             className={className}
+            pointerLock={pointerLock}
         >{children || <>{text || name} {value}</>}</DragHandler>
     );
 }

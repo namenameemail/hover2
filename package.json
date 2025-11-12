@@ -16,7 +16,7 @@
   "dependencies": {
     "@mantine/hooks": "^5.0.2",
     "@reduxjs/toolkit": "^1.8.3",
-    "bbuutoonnss": "file:../../bbuutoonnss",
+    "bbuutoonnss": "file:../bbuutoonnss22",
     "classnames": "^2.3.1",
     "file-saver": "^2.0.5",
     "jszip": "^3.10.1",

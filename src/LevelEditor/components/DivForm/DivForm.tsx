@@ -176,7 +176,7 @@ export function DivForm(props: DivFormProps) {
                         pointerLock
                     />
 
-                    <NumberDragPointerLockFor name={'angle'} min={0}>
+                    <NumberDragPointerLockFor name={'angle'} min={0} pointerLock={true}>
                         <BlurEnterNumberInputFor name={'angle'} title={'angle'}
                             placeholder={'angle'}></BlurEnterNumberInputFor>
                     </NumberDragPointerLockFor>
@@ -195,6 +195,7 @@ export function DivForm(props: DivFormProps) {
 
 
                 {!behaviourParameters.isOpen && (<>
+                    1
                     <SelectArrayFor name={'openEvent'} options={interactionEvent} title={'open event'} />
                     <SelectArrayFor name={'closeEvent'} options={interactionEvent} title={'close event'} />
                 </>)}
@@ -239,10 +240,38 @@ export function DivForm(props: DivFormProps) {
                     placeholder={'background color'}></BlurEnterTextInputFor>
                 <BlurEnterTextInputFor name={'backgroundPosition'} title={'background position'}
                     placeholder={'background position'}></BlurEnterTextInputFor>
-                <BlurEnterTextInputFor name={'backgroundRepeat'} title={'background repeat'}
-                    placeholder={'background repeat'}></BlurEnterTextInputFor>
-                <BlurEnterTextInputFor name={'backgroundSize'} title={'background size'}
-                    placeholder={'background size'}></BlurEnterTextInputFor>
+                <SelectArrayFor name={'backgroundRepeat'} options={[
+                    'repeat',
+                    'repeat-x',
+                    'repeat-y',
+                    'space',
+                    'round',
+                    'no-repeat',
+                    'repeat space',
+                    'repeat repeat',
+                    'round space',
+                    'no-repeat round',
+                    'inherit',
+                    'initial',
+                    'revert',
+                    'revert-layer',
+                    'unset'
+                ]} title={'background repeat'}></SelectArrayFor>
+
+                <Vec2NumberUnitInputDragFor
+                    angle={parentAngle}
+                    units={allUnits}
+                    autoResetUnitTo={SizeUnit.px}
+                    name={'backgroundSize'}
+                    text={'backgroundSize'}
+                    getRootSize={getRootSize}
+                    getParentSize={getParentSize}
+                    separator={' '}
+                    pointerLock
+                />
+
+                {/* <BlurEnterTextInputFor name={'backgroundSize'} title={'background size'}
+                    placeholder={'background size'}></BlurEnterTextInputFor> */}
                 <ImageSelectFor name={'backgroundImageId'} placeholder={'background image'} title={'background image'} />
 
 
