@@ -37,7 +37,7 @@ import { ImageSelectFor } from "../../ImageSelect";
 import { FontSelectFor } from "../../FontSelect";
 import styles from '../styles.module.css';
 import { NumberUnitDragPLInputFor } from "../../../../components/For/components/NumberUnitDragPLInputFor";
-import { Vec2NumberUnitInputDragFor } from "../../../../components/inputs/Vec2NumberUnitInputDrag";
+import { Vec2NumberUnitInputDragFor } from "../../../../components/inputs/Vec2NumberUnitInputDrag/Vec2NumberUnitInputDrag";
 import { CollectableSelectFor } from "../../CollectableSelect";
 import { ViewDiv } from "../../ViewDiv";
 import { ReceivableCollectableForm } from "../ReceivableCollectableForm";

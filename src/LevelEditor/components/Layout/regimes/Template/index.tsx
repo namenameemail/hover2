@@ -18,12 +18,12 @@ import { BlurEnterNumberInputFor, CheckboxFor, For } from "../../../../../compon
 import { EditorParams } from "../../../../store/currentProject/editorParams/types";
 import { ImageBrowser } from "../../../ImageBrowser";
 import { FontBrowser } from "../../../FontBrowser";
-import { Export } from "../../../Export";
+import { Export } from "../../../Export/Export";
 import { RegimeSelect } from "../../../RegimeSelect";
 import { EditDiv } from "../../../EditDiv";
 import { ViewDiv } from "../../../ViewDiv";
 import { DivForm } from "../../../DivForm/DivForm";
-import { DivTree } from "../../../DivTree";
+import { DivTree } from "../../../DivTree/DivTree";
 import { ActiveDivFormContainer } from "../../../ActiveDivFormContainer";
 import { saveCurrentProject, setProjectManagerOpen } from "../../../../store/projectsManager";
 import { Preview } from "../../../Preview";

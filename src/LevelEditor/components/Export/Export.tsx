@@ -58,8 +58,6 @@ async function downloadTestZip(filename: string, title: string, images: Asset[],
 
     const dataString = JSON.stringify({ images, fonts, rootId, divById, gameParams });
 
-    console.log(dataString)
-
     const JSON_PLACEHOLDER = '{ "jsonPlaceHolder": "" }';
     const TITLE_PLACEHOLDER = '<!--title-placeholder-->';
 

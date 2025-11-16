@@ -3,7 +3,7 @@ import { useEditorDispatch, useEditorSelector } from "../../../store";
 import { addAsset, removeAsset, selectFonts, selectImages, updateAssets } from "../../../store/currentProject/assets";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-export const useReadAssets = (assetType: AssetType, selectedId?: number, filter?: string) => {
+export const useReadAssets = (assetType: AssetType, selectedId?: number | null, filter?: string) => {
 
     const assets = useEditorSelector({
         images: selectImages,
@@ -14,7 +14,7 @@ export const useReadAssets = (assetType: AssetType, selectedId?: number, filter?
 
     useEffect(() => {
         if (filter) {
-            setFilteredAssets(assets.filter(({name}) => name.indexOf(filter) !== -1))
+            setFilteredAssets(assets.filter(({ name }) => name.indexOf(filter) !== -1))
         } else {
             setFilteredAssets(assets)
         }
@@ -22,7 +22,7 @@ export const useReadAssets = (assetType: AssetType, selectedId?: number, filter?
 
     const selectedAsset = useMemo(() => {
         if (selectedId) {
-            return assets.find(({id}) => id === selectedId)
+            return assets.find(({ id }) => id === selectedId)
         } else {
             return undefined
         }

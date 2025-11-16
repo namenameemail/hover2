@@ -11,10 +11,10 @@ import { useReadAssets } from "../Assets/hooks/useReadAssets";
 export interface ImageSelectProps {
     className?: string;
     name: string;
-    value: number;
+    value: number | null;
     placeholder?: string;
     title?: string;
-    onChange?: (imageId: number, name?: string) => void;
+    onChange?: (imageId: number | null, name?: string) => void;
 }
 
 export function ImageSelect(props: ImageSelectProps) {
@@ -55,14 +55,14 @@ export function ImageSelect(props: ImageSelectProps) {
     return (
         <div className={cn(styles.imageSelect, className)}
 
-             onMouseEnter={handleEnter}
-             onMouseLeave={handleLeave}
+            onMouseEnter={handleEnter}
+            onMouseLeave={handleLeave}
         >
             <BlurEnterTextInput
                 value={selectedAsset?.name || ''}
                 changeOnEnter
                 resetOnBlur
-                onChange={() => {}}
+                onChange={() => { onChange?.(null, name) }}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 placeholder={placeholder}
@@ -75,7 +75,7 @@ export function ImageSelect(props: ImageSelectProps) {
                     {images.map(({ objectUrl, name, id, size }, index) => {
                         return (
                             <div className={styles.image} key={index} onClick={() => handleImageClick(id)}>
-                                <img src={objectUrl} width={30} height={30}/>
+                                <img src={objectUrl} width={30} height={30} />
                                 <div className={styles.name}>
                                     {name}
                                 </div>
@@ -89,4 +89,4 @@ export function ImageSelect(props: ImageSelectProps) {
     );
 }
 
-export const ImageSelectFor = forField<number, Omit<ImageSelectProps, 'value' | 'onChange'>>(ImageSelect);
+export const ImageSelectFor = forField<number | null, Omit<ImageSelectProps, 'value' | 'onChange'>>(ImageSelect);

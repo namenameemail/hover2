@@ -78,6 +78,8 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         backgroundPosition,
         backgroundRepeat,
         backgroundSize,
+        backgroundSizeStereo,
+        isBackgroundSizeStereo,
         fontId,
     } = styleParameters;
 
@@ -184,11 +186,10 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         backgroundImage: imageBG ? `url(${imageBG})` : undefined,
         backgroundPosition,
         backgroundRepeat,
-        backgroundSize: backgroundSize && getVec2NumberUnitCssValue(backgroundSize, SizeUnit.px),
-        // backgroundSize && (
-        //     styleParameters.isBackgroundSizeStereo
-        //         ? getVec2NumberUnitCssValue(backgroundSize, SizeUnit.px)
-        //         : getNumberUnitCssValue(styleParameters.backgroundSizeMono)
+        backgroundSize: isBackgroundSizeStereo && backgroundSizeStereo
+            ? getVec2NumberUnitCssValue(backgroundSizeStereo, SizeUnit.px)
+            : backgroundSize && getNumberUnitCssValue(backgroundSize, SizeUnit.px),
+
     } as CSSProperties;
 
     const children = {

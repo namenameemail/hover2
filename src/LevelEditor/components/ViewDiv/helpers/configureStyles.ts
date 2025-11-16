@@ -72,6 +72,8 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         backgroundPosition,
         backgroundRepeat,
         backgroundSize,
+        backgroundSizeStereo,
+        isBackgroundSizeStereo,
         fontId,
         zIndex,
     } = styleParameters;
@@ -88,7 +90,6 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
     const inventoryWidth = `calc(${getSize(inventorySize[0][0], inventorySize[0][1], rootSize)})`,
         inventoryHeight = `calc(${getSize(inventorySize[1][0], inventorySize[1][1], rootSize)})`;
 
-    console.log(222222333, color, width, rootSize);
 
     const main = {
         backgroundColor: color,
@@ -127,7 +128,10 @@ export const getStyles = (stylesConfig: StylesConfig): DivStyles => {
         backgroundImage: imageBG ? `url(${imageBG})` : undefined,
         backgroundPosition,
         backgroundRepeat,
-        backgroundSize: backgroundSize && getVec2NumberUnitCssValue(backgroundSize, SizeUnit.px),
+        backgroundSize: isBackgroundSizeStereo && backgroundSizeStereo
+            ? getVec2NumberUnitCssValue(backgroundSizeStereo, SizeUnit.px)
+            : backgroundSize && getNumberUnitCssValue(backgroundSize, SizeUnit.px),
+
     } as CSSProperties;
 
 

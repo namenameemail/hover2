@@ -37,13 +37,9 @@ import { ImageSelectFor } from "../ImageSelect";
 import { FontSelectFor } from "../FontSelect";
 import styles from './styles.module.css';
 import { NumberUnitDragPLInputFor } from "../../../components/For/components/NumberUnitDragPLInputFor";
-import { Vec2NumberUnitInputDragFor } from "../../../components/inputs/Vec2NumberUnitInputDrag";
-import { CollectableSelectFor } from "../CollectableSelect";
-import { ViewDiv } from "../ViewDiv";
-import { ReceivableForm } from "./ReceivableForm";
-import { refService } from '../EditorCanvas/refService';
+import { Vec2NumberUnitInputDragFor } from "../../../components/inputs/Vec2NumberUnitInputDrag/Vec2NumberUnitInputDrag";
 import { useDivRefContext } from '../Preview/context/DivRefContext';
-// import { getDivSizeById, refService } from "../../services/divRefService";
+import { ColorInputFor } from '@/components/For/components/ColorInputFor';
 
 export interface DivFormProps {
     className?: string;
@@ -195,7 +191,6 @@ export function DivForm(props: DivFormProps) {
 
 
                 {!behaviourParameters.isOpen && (<>
-                    1
                     <SelectArrayFor name={'openEvent'} options={interactionEvent} title={'open event'} />
                     <SelectArrayFor name={'closeEvent'} options={interactionEvent} title={'close event'} />
                 </>)}
@@ -238,6 +233,7 @@ export function DivForm(props: DivFormProps) {
                 <div className={styles.header}>background</div>
                 <BlurEnterTextInputFor name={'color'} title={'background color'}
                     placeholder={'background color'}></BlurEnterTextInputFor>
+                <ColorInputFor name={'color'} />
                 <BlurEnterTextInputFor name={'backgroundPosition'} title={'background position'}
                     placeholder={'background position'}></BlurEnterTextInputFor>
                 <SelectArrayFor name={'backgroundRepeat'} options={[
@@ -258,17 +254,33 @@ export function DivForm(props: DivFormProps) {
                     'unset'
                 ]} title={'background repeat'}></SelectArrayFor>
 
-                <Vec2NumberUnitInputDragFor
-                    angle={parentAngle}
-                    units={allUnits}
-                    autoResetUnitTo={SizeUnit.px}
-                    name={'backgroundSize'}
-                    text={'backgroundSize'}
-                    getRootSize={getRootSize}
-                    getParentSize={getParentSize}
-                    separator={' '}
-                    pointerLock
-                />
+                <div style={{ display: 'flex' }}>
+                    {styleParameters.isBackgroundSizeStereo ? (
+                        <>
+                            <Vec2NumberUnitInputDragFor
+                                angle={parentAngle}
+                                units={allUnits}
+                                autoResetUnitTo={SizeUnit.px}
+                                name={'backgroundSizeStereo'}
+                                text={'backgroundSizeStereo'}
+                                getRootSize={getRootSize}
+                                getParentSize={getParentSize}
+                                separator={' '}
+                                pointerLock
+                            />
+                        </>
+                    ) : (
+                        <NumberUnitDragPLInputFor
+                            angle={parentAngle}
+                            units={allUnits}
+                            autoResetUnitTo={SizeUnit.px}
+                            name={'backgroundSize'}
+                            text={'backgroundSize'}
+                        />
+                    )}
+                    <CheckboxFor name={'isBackgroundSizeStereo'} text={'s'} />
+
+                </div>
 
                 {/* <BlurEnterTextInputFor name={'backgroundSize'} title={'background size'}
                     placeholder={'background size'}></BlurEnterTextInputFor> */}
@@ -295,7 +307,7 @@ export function DivForm(props: DivFormProps) {
                     <SelectArrayFor name={'borderStyle'} options={borderTypes} title={'border style'}></SelectArrayFor>
                     <BlurEnterTextInputFor name={'borderColor'} placeholder={'border color'}
                         title={'border color'}></BlurEnterTextInputFor>
-
+                    <ColorInputFor name={'borderColor'} />
                 </>)}
 
                 <div className={styles.header}>shadow</div>
@@ -331,7 +343,7 @@ export function DivForm(props: DivFormProps) {
 
                 <BlurEnterTextInputFor name={'shadowColor'} placeholder={'shadow color'}
                     title={'shadow color'}></BlurEnterTextInputFor>
-
+                <ColorInputFor name={'shadowColor'} />
 
                 <div className={styles.header}>text</div>
                 <BlurEnterTextInputFor name={'text'} placeholder={'text'}
@@ -358,6 +370,7 @@ export function DivForm(props: DivFormProps) {
                 <FontSelectFor className={styles.fontSelector} name={'fontId'} title={'font'} placeholder={'font'} />
                 <BlurEnterTextInputFor
                     name={'textColour'} placeholder={'text color'} title={'text color'} />
+                <ColorInputFor name={'textColour'} />
 
 
                 <div className={styles.header}>text shadow</div>
@@ -388,6 +401,7 @@ export function DivForm(props: DivFormProps) {
                     placeholder={'text shadow color'}
                     title={'text shadow color'}
                 ></BlurEnterTextInputFor>
+                <ColorInputFor name={'textShadowColor'} />
 
                 {!isRoot && (
                     <div className={styles.buttons}>

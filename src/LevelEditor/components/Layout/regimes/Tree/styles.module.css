@@ -129,7 +129,7 @@ background: rgb(226, 226, 226);
 .leftColumn {
     display: flex;
     flex-direction: column;
-    width: 70vw;
+    width: 66vw;
 
 }
 .gameParamsForm {
@@ -207,8 +207,8 @@ background: rgb(226, 226, 226);
     height: 100%;
     max-height: 100%;
     /* border: 1px solid blue; */
-    max-width: 30vw;
-    width: 30vw;
+    max-width: 34vw;
+    width: 34vw;
     flex: 0 0 100%;
     /*background: white;*/
     padding-left: 10px;
@@ -225,6 +225,8 @@ background: rgb(226, 226, 226);
     overflow: scroll;
     box-sizing: border-box;
     flex: 0 0 auto;
+
+    flex: 1 0 50%;
     padding-right: 10px;
     display: flex;
     flex-direction: column;
@@ -238,10 +240,12 @@ background: rgb(226, 226, 226);
     height: 100%;
     overflow: scroll;
     box-sizing: border-box;
-    flex: 1 0 30%;
+    flex: 1 0 50%;
     padding-bottom: 20px;
     /* background: white; */
     background: lightgray;
 
     background: linear-gradient(90deg, #f1f1f1, #d1d1d1);
+
+    /* width: 37vw; */
 }

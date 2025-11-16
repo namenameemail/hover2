@@ -17,8 +17,8 @@ export function CheckboxFor(props: CheckboxForProps) {
     }, [handleChange, value]);
 
     return (
-        <div className={className}>
-            <label>
+        <div className={className} style={{ display: 'flex' }}>
+            <label style={{ display: 'flex' }}>
                 <input
                     type="checkbox"
                     checked={value}

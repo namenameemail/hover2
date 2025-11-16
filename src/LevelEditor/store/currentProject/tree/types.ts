@@ -51,9 +51,10 @@ export type DivStyleParameters = {
     backgroundImageId?: number
     backgroundRepeat?: string
     backgroundPosition?: string
+
     isBackgroundSizeStereo?: boolean
-    backgroundSize?: Vec2NumberUnit
-    backgroundSizeMono?: NumberUnit
+    backgroundSizeStereo?: Vec2NumberUnit
+    backgroundSize?: NumberUnit
 }
 
 export type DivBehaviourParameters = {

@@ -6,12 +6,12 @@
   "scripts": {
     "test": "NODE_ENV=test jest",
     "link-bbuutoonnss": "npm link bbuutoonnss",
-    "r:dev": "vite --config vite.config.renderer.ts --host",
-    "r:build": "vite build --config vite.config.renderer.ts",
-    "r:serve": "python3 -m http.server 8000 --directory renderer/dist",
-    "e:dev": "vite --config vite.config.editor.ts --host",
-    "e:build": "vite build --config vite.config.editor.ts",
-    "e:serve": "python3 -m http.server 8000 --directory editor/dist"
+    "r.dev": "vite --config vite.config.renderer.ts --host",
+    "r.build": "vite build --config vite.config.renderer.ts",
+    "r.serve": "python3 -m http.server 8000 --directory renderer/dist",
+    "e.dev": "vite --config vite.config.editor.ts --host",
+    "e.build": "vite build --config vite.config.editor.ts",
+    "e.serve": "python3 -m http.server 8000 --directory editor/dist"
   },
   "dependencies": {
     "@mantine/hooks": "^5.0.2",

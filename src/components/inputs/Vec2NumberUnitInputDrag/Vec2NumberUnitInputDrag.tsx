@@ -80,7 +80,7 @@ export function Vec2NumberUnitInputDrag(props: Vec2NumberUnitInputDragProps) {
         pointerLock,
     } = props;
 
-    const textValue = (value?.[0]?.[0] || 0).toFixed(2) + (value?.[0]?.[1] || '') + separator + (value?.[1]?.[0] || 0).toFixed(2) + (value?.[1]?.[1] || '');
+    const textValue = (value?.[0]?.[0] || 0)?.toFixed?.(2) + (value?.[0]?.[1] || '') + separator + (value?.[1]?.[0] || 0)?.toFixed?.(2) + (value?.[1]?.[1] || '');
     const textChangeHandler = useCallback((newValueText: string) => {
         const parentSize: Vec = getParentSize();
         const rootSize: Vec = getRootSize();
