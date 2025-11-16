@@ -1,6 +1,5 @@
-import { Context, createContext, PropsWithChildren, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { DivId } from "../../../store/currentProject/tree/types";
-import { DivRefService } from "../../../services/divRefService";
+import { Context, createContext, PropsWithChildren, useCallback, useContext, useMemo, useState } from "react";
+import { DivId, Vec } from "../../../store/currentProject/tree/types";
 
 export type ViewContextState = {
     received: {
@@ -14,12 +13,14 @@ export type ViewContextValue = {
     onCollect: (id: DivId, sourceReceiverId?: DivId) => void
     onReceive: (receiverId: DivId) => void
     onSetActiveCollectable: (id: DivId) => void
-
+    getRootSize: () => Vec
 }
 
 export const ViewContext = createContext<ViewContextValue | null>(null);
 
-export type ViewProviderProps = {}
+export type ViewProviderProps = {
+    getRootSize: () => Vec
+}
 
 const initialState = {
     received: {},
@@ -29,7 +30,7 @@ const initialState = {
 
 export function ViewProvider(props: PropsWithChildren<ViewProviderProps>) {
 
-    const { children } = props;
+    const { children, getRootSize } = props;
 
     const [state, setState] = useState<ViewContextState>(initialState);
 
@@ -75,7 +76,8 @@ export function ViewProvider(props: PropsWithChildren<ViewProviderProps>) {
         onCollect,
         onReceive,
         onSetActiveCollectable,
-    }), [onCollect, onReceive, state]);
+        getRootSize,
+    }), [onCollect, onReceive, state, getRootSize]);
 
     return (
         <ViewContext.Provider value={value}>{children}</ViewContext.Provider>

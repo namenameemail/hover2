@@ -1,8 +1,7 @@
 
-import cn from 'classnames';
-import { ComponentType, useCallback } from "react";
-import { useEditorDispatch, useEditorSelector } from "../../store";
-import { Regime, selectCurrentRegime } from "../../store/currentProject/currentRegime";
+import { ComponentType } from "react";
+import { useEditorSelector } from "./store";
+import { Regime, selectCurrentRegime } from "./store/currentProject/currentRegime";
 import { TreeRegime } from "./regimes/Tree/Tree";
 import { TemplateRegime } from "./regimes/Template";
 
@@ -11,10 +10,7 @@ const ComponentByRegime: Record<string, ComponentType> = {
     [Regime.Template]: TemplateRegime
 }
 
-export interface LayoutProps {
-}
-
-export function Layout(props: LayoutProps) {
+export function EditorRegimeLayout() {
 
     const currentRegime = useEditorSelector(selectCurrentRegime);
 

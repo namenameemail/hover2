@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import { ViewProvider } from '@/LevelEditor/components/Preview/context/ViewContext'
 import { DivRefContext, DivRefProvider } from '@/LevelEditor/components/Preview/context/DivRefContext'
@@ -51,19 +51,22 @@ function App() {
         }, 1000)
     }, [])
 
+    const getRootSize = useCallback(() => {
+        return [window.innerWidth, window.innerHeight];
+    }, []);
 
     return data && (
         <div className={styles.app}>
-            <DivRefProvider>
-                <LocalViewDataProvider data={data}>
-                    <ViewProvider>
-                        <ViewDiv
-                            id={data.rootId}
-                            isRoot
-                        />
-                    </ViewProvider>
-                </LocalViewDataProvider>
-            </DivRefProvider>
+            {/* <DivRefProvider> */}
+            <LocalViewDataProvider data={data}>
+                <ViewProvider getRootSize={getRootSize}>
+                    <ViewDiv
+                        id={data.rootId}
+                        isRoot
+                    />
+                </ViewProvider>
+            </LocalViewDataProvider>
+            {/* </DivRefProvider> */}
         </div>
     );
 

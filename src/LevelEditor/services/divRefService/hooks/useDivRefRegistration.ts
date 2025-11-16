@@ -8,7 +8,6 @@ export const useDivRefRegistration = (refService: DivRefService | null, id: stri
     const divRef: MutableRefObject<HTMLDivElement | null> = useRef<HTMLDivElement | null>(null);
 
     const setDivRef: RefCallback<HTMLDivElement> = useCallback((node) => {
-        console.log(44444, 'setDivRef', node)
         divRef.current = node;
         refService?.registerRef(id, divRef, parentAngle);
     }, [divRef, id, parentAngle, refService]);

@@ -1,5 +1,6 @@
 import { ComponentType, ReactNode } from "react";
 
+// to delete
 export function renderRecursionHOC<Props extends { children?: ReactNode }>(count: number, Component: ComponentType<Props>) {
     const renderRecursiveComponent = (props: Props, i: number = 0) => {
         return i < count

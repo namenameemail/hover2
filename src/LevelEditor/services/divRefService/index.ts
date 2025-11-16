@@ -20,8 +20,8 @@ export class DivRefService {
         this.refs[elementId] = undefined
     }
 
+    // на самом деле это юзается только для получения размеров root элемента
     getDivSizeById = (elementId: DivId): Vec => {
-        console.log(44444, elementId, this.refs)
         return [this.refs[elementId]?.ref.current?.offsetWidth || 0, this.refs[elementId]?.ref.current?.offsetHeight || 0];
     };
 }

@@ -9,6 +9,7 @@ import { setTreeState, setActiveDiv } from "../currentProject/tree";
 import { setAssetsState, updateAllAssets } from "../currentProject/assets";
 import { projectsStore } from "../../services/db/stores/projects";
 import { fontsStore, imagesStore } from "../../services/db/stores/assets";
+import { PROJECT_VERSION } from "./version";
 
 export const projectManagerSlice = createSlice({
     name: 'activeElement',
@@ -140,8 +141,13 @@ export const saveCurrentProject = (): ThunkAction<void, AppState, unknown, AnyAc
     }
 
     const projectToSave: Project = {
+        version: PROJECT_VERSION,
+        updatedAt: Date.now(),
+
         id: currentProjectId,
         name: projects.project[currentProjectId].name,
+        createdAt: projects.project[currentProjectId].createdAt,
+
         tree: currentProject.tree.present,
         // templates: currentProject.
         assets: currentProject.assets,

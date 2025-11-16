@@ -38,7 +38,7 @@ export interface DivHoverProps extends Omit<HTMLProps<HTMLDivElement>, 'color' |
 
     id: string
     path?: string
-    divRef: RefCallback<HTMLDivElement>
+    divRef?: RefCallback<HTMLDivElement>
 }
 
 export interface DivHoverInterface {

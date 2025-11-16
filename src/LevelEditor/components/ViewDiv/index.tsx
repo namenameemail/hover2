@@ -43,6 +43,8 @@ export function ViewDiv(props: ViewDivProps) {
 
     const viewContext = useViewContext();
 
+    const { getRootSize } = viewContext;
+
     const isCycle = cycledDivsIds?.includes(id);
 
     const { styleParameters, children } = state;
@@ -51,8 +53,8 @@ export function ViewDiv(props: ViewDivProps) {
 
     const [divStyles, setDivStyles] = useState<DivStyles | null>(null);
 
-    const { refService } = useDivRefContext();
-    const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
+    // const { refService } = useDivRefContext();
+    // const getRootSize = useCallback(() => refService.current?.getDivSizeById(rootId) || [0, 0], [rootId]);
 
 
     const resizeHandler = useCallback(() => {
@@ -86,15 +88,15 @@ export function ViewDiv(props: ViewDivProps) {
         };
     }, [resizeHandler]);
 
-    const [divRef, setDivRef] = useDivRefRegistration(
-        refService.current,
-        id,
-        refService.current?.refs[id]?.parentAngle || 0//??    parentAngle
-    );
+    // const [divRef, setDivRef] = useDivRefRegistration(
+    //     refService.current,
+    //     id,
+    //     refService.current?.refs[id]?.parentAngle || 0//??    parentAngle
+    // );
 
     return (
         <DivHover
-            divRef={setDivRef}
+            // divRef={setDivRef}
             id={id}
             open={(openActivePath ? isActivePath : false) || (state.behaviourParameters.isOpen && !isCycle)}
             style={divStyles?.main}

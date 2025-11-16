@@ -1,7 +1,6 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
-import React, { useCallback } from "react";
-import { useEditorDispatch, useEditorSelector } from "../../../../store";
+import { useEditorDispatch, useEditorSelector } from "../../store";
 import {
     deleteDiv,
     divDown,
@@ -9,31 +8,29 @@ import {
     selectTreeRoot,
     selectTreeRootId,
     selectIdsPathById, selectActiveDivId
-} from "../../../../store/currentProject/tree";
-import { selectGameParams } from "../../../../store/currentProject/gameParams";
-import { selectEditorParams, setEditorParams } from "../../../../store/currentProject/editorParams";
+} from "../../store/currentProject/tree";
+import { selectGameParams } from "../../store/currentProject/gameParams";
+import { selectEditorParams, setEditorParams } from "../../store/currentProject/editorParams";
 import { useHotkeys } from "@mantine/hooks";
 import { ActionCreators } from "redux-undo";
-import { BlurEnterNumberInputFor, CheckboxFor, For } from "../../../../../components/For";
-import { EditorParams } from "../../../../store/currentProject/editorParams/types";
-import { ImageBrowser } from "../../../ImageBrowser";
-import { FontBrowser } from "../../../FontBrowser";
-import { Export } from "../../../Export/Export";
-import { RegimeSelect } from "../../../RegimeSelect";
-import { EditDiv } from "../../../EditDiv";
-import { ViewDiv } from "../../../ViewDiv";
-import { DivForm } from "../../../DivForm/DivForm";
-import { DivTree } from "../../../DivTree/DivTree";
-import { ActiveDivFormContainer } from "../../../ActiveDivFormContainer";
-import { saveCurrentProject, setProjectManagerOpen } from "../../../../store/projectsManager";
-import { Preview } from "../../../Preview";
-import { EditorCanvas } from "../../../EditorCanvas";
+import { BlurEnterNumberInputFor, CheckboxFor, For } from "../../../components/For";
+import { EditorParams } from "../../store/currentProject/editorParams/types";
+import { ImageBrowser } from "../../components/ImageBrowser";
+import { FontBrowser } from "../../components/FontBrowser";
+import { Export } from "../../components/Export/Export";
+import { RegimeSelect } from "../../components/RegimeSelect";
+import { DivForm } from "../../components/DivForm/DivForm";
+import { DivTree } from "../../components/DivTree/DivTree";
+import { ActiveDivFormContainer } from "../../components/ActiveDivFormContainer";
+import { saveCurrentProject, setProjectManagerOpen } from "../../store/projectsManager";
+import { Preview } from "../../components/Preview";
+import { EditorCanvas } from "../../components/EditorCanvas";
 
 export interface TreeRegimeProps {
     className?: string;
 }
 
-export function TreeRegime(props: TreeRegimeProps) {
+export function TemplateRegime(props: TreeRegimeProps) {
 
 
     const activeElementId = useEditorSelector(selectActiveDivId);
@@ -109,12 +106,11 @@ export function TreeRegime(props: TreeRegimeProps) {
                 </div>
                 <div className={styles.firstRowRight}>
                     {/*<Brushes/>*/}
-                    {/* <RegimeSelect/> */}
+                    <RegimeSelect />
                 </div>
             </div>
             <div className={styles.secondRow}>
                 <div className={styles.editorViewport}>
-
                     <EditorCanvas />
                     {/*<EditDiv*/}
                     {/*    id={rootId}*/}

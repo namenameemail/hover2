@@ -7,6 +7,10 @@ import { Regime } from "../currentProject/currentRegime";
 export type ProjectId = string
 
 export type Project = {
+    version: number;
+    updatedAt: number;
+    createdAt: number;
+
     name: string
     id: ProjectId
 
