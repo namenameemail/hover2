@@ -1,7 +1,10 @@
+export const APP_DB_VERSION = 2;
+
 export type AppDatabaseOptions = {
     name: string,
     onupgradeneeded: (db: IDBDatabase, event: IDBVersionChangeEvent) => void
     onsuccess: (db: IDBDatabase) => void
+    onerror: (error: DOMException | null) => void
 }
 
 export function openAppDatabase(options: AppDatabaseOptions) {
@@ -9,22 +12,27 @@ export function openAppDatabase(options: AppDatabaseOptions) {
         name: dbName,
         onupgradeneeded,
         onsuccess,
+        onerror,
     } = options;
 
-    const dbVersion = 1;
     let db: IDBDatabase;
 
+    const request = indexedDB.open(dbName, APP_DB_VERSION);
 
-    const request = indexedDB.open(dbName, dbVersion);
+    request.onerror = function () {
+        onerror(request.error);
+    };
 
-    request.onsuccess = function (event) {
+    request.onsuccess = function () {
         console.log("Success creating/accessing IndexedDB database");
         db = request.result;
 
-        onsuccess(db)
+        onsuccess(db);
 
         db.onerror = function (event) {
-            console.log("Error creating/accessing IndexedDB database");
+            const target = event.target;
+            const error = target && "error" in target ? target.error : null;
+            onerror(error instanceof DOMException ? error : null);
         };
     };
 

@@ -3,7 +3,7 @@ import { fontsStore, imagesStore } from "./stores/assets";
 import { updateAssets } from "../../store/currentProject/assets";
 import { store } from "../../store";
 import { projectsStore } from "./stores/projects";
-import { loadProjectsFromDb } from "../../store/projectsManager";
+import { loadProjectsFromDb, setPersistError } from "../../store/projectsManager";
 
 openAppDatabase({
     name: 'AppDatabase',
@@ -27,5 +27,8 @@ openAppDatabase({
         store.dispatch(updateAssets('images'));
         store.dispatch(updateAssets('fonts'));
         store.dispatch(loadProjectsFromDb());
-    }
+    },
+    onerror: (error) => {
+        store.dispatch(setPersistError(error?.message || 'failed to open database'));
+    },
 });

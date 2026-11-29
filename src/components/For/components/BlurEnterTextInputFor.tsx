@@ -3,7 +3,7 @@ import { useCallback } from "react";
 
 import {
     BlurEnterTextInput,
-    BlurEnterTextInputProps,
+    type BlurEnterTextInputProps,
 } from "bbuutoonnss";
 
 export type BlurEnterTextInputForProps = {

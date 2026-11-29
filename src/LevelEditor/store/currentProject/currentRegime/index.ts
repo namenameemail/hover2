@@ -13,7 +13,7 @@ export enum Regime {
 export type CurrentRegimeState = Regime
 
 export const currentRegimeSlice = createSlice({
-    name: 'activeElement',
+    name: 'currentRegime',
     initialState: Regime.Tree,
     reducers: {
         setRegime: (state: CurrentRegimeState, action: PayloadAction<CurrentRegimeState>) => {

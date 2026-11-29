@@ -5,6 +5,7 @@ import { DivRefContext, DivRefProvider } from '@/LevelEditor/components/Preview/
 import { ViewDiv } from '@/LevelEditor/components/ViewDiv'
 import { LocalViewDataProvider } from '@/LevelEditor/components/ViewDiv/context/LocalViewDataProvider'
 import { RenderingData } from '@/LevelEditor/components/Export/export.types'
+import { Vec } from '@/LevelEditor/store/currentProject/tree/types'
 
 import styles from "./styles.module.css";
 
@@ -51,7 +52,7 @@ function App() {
         }, 1000)
     }, [])
 
-    const getRootSize = useCallback(() => {
+    const getRootSize = useCallback((): Vec => {
         return [window.innerWidth, window.innerHeight];
     }, []);
 

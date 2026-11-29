@@ -26,4 +26,5 @@ export type ProjectById = Record<ProjectId, Project>
 export type Projects = {
     project: ProjectById
     isProjectManagerOpen: boolean
+    persistError: string | null
 }

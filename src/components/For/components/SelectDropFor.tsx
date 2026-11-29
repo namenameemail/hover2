@@ -3,8 +3,8 @@ import { useCallback } from "react";
 
 import {
     SelectDrop,
-    SelectDropProps,
-    SelectButtonsEventData,
+    type SelectDropProps,
+    type SelectButtonsEventData,
 } from "bbuutoonnss";
 
 export type SelectDropForProps = {

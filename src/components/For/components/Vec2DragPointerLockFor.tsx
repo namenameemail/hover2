@@ -3,7 +3,7 @@ import { Vec } from "../../../LevelEditor/store/currentProject/tree/types";
 import React, { ReactNode, useCallback } from "react";
 
 import {
-    DragEvent,
+    type DragEvent,
     DragHandler,
 } from "bbuutoonnss";
 

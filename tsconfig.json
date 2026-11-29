@@ -21,6 +21,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "editor/src"],
+  "include": ["src", "editor/src", "renderer/src"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

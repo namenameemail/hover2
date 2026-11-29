@@ -15,7 +15,7 @@ import { Div, DivById, DivId } from "../../store/currentProject/tree/types";
 import { AppState } from "../../store/types";
 import { store } from "../../store";
 import { loadPlayerHtml } from 'virtual:player-html';
-import { JSON_PLACEHOLDER, TITLE_PLACEHOLDER } from './placeholders';
+import { buildSiteHtml } from './siteHtml';
 import { GameParams } from "../../store/currentProject/gameParams/types";
 import { selectGameParams } from "../../store/currentProject/gameParams";
 import { For } from "../../../components/For";
@@ -27,44 +27,29 @@ export interface ExportProps {
     className?: string;
 }
 
-const replace = (html: string, subString1: string, subString2: string) => {
-    let text = html;
-    const index = html.indexOf(subString1);
-    text = text.slice(0, index) + subString2 + text.slice(index + subString1.length);
-    return text;
-};
-
-async function downloadTestZip(filename: string, title: string, images: Asset[], fonts: Asset[], rootId: DivId, divById: DivById, gameParams: GameParams) {
+async function downloadTestZip(filename: string, title: string, favicon: number | null, images: Asset[], fonts: Asset[], rootId: DivId, divById: DivById, gameParams: GameParams) {
     const zip = new JSZip();
-
-    const canvasElement = document.createElement('canvas');
-    const ctx = canvasElement.getContext('2d');
-    images.forEach((assetImage) => {
-        const img = zip.folder("site/images");
-        const imageElement = document.createElement('img');
-        imageElement.src = assetImage.objectUrl;
-        canvasElement.width = imageElement.width;
-        canvasElement.height = imageElement.height;
-        ctx?.drawImage(imageElement, 0, 0, imageElement.width, imageElement.height);
-        img?.file(assetImage.name.toString(), new Promise<Blob>(res => canvasElement.toBlob((blob) => blob && res(blob))));
-    });
-    await Promise.all(fonts.map(async (assetFont) => {
-        const fontsFolder = zip.folder("site/fonts");
-        let blob = await fetch(assetFont.objectUrl).then(r => r.blob());
-        fontsFolder?.file(assetFont.name, blob, { binary: true });
-    }));
-
-
     const site = zip.folder("site");
+    const imagesFolder = zip.folder("site/images");
+    const fontsFolder = zip.folder("site/fonts");
 
-    const dataString = JSON.stringify({ images, fonts, rootId, divById, gameParams });
+    const addAssetFile = async (folder: JSZip | null, asset: Asset) => {
+        const blob = await fetch(asset.objectUrl).then(r => r.blob());
+        folder?.file(asset.name, blob, { binary: true });
+    };
 
-    let text = await loadPlayerHtml();
+    await Promise.all([
+        ...images.map((assetImage) => addAssetFile(imagesFolder, assetImage)),
+        ...fonts.map((assetFont) => addAssetFile(fontsFolder, assetFont)),
+    ]);
 
-    text = replace(text, JSON_PLACEHOLDER, dataString);
-    text = replace(text, TITLE_PLACEHOLDER, title);
+    const html = buildSiteHtml(await loadPlayerHtml(), {
+        data: { images, fonts, rootId, divById, gameParams },
+        title,
+        faviconName: images.find(({ id }) => id === favicon)?.name,
+    });
 
-    site?.file('index.html', text);
+    site?.file('index.html', html);
 
     zip.generateAsync({ type: "blob" }).then(function (content) {
         saveAs(
@@ -76,7 +61,7 @@ async function downloadTestZip(filename: string, title: string, images: Asset[],
 
 export interface ExportParams {
     fileName: string;
-    favicon: string;
+    favicon: number | null;
     title: string;
 }
 
@@ -84,7 +69,7 @@ export function Export(props: ExportProps) {
 
     const { className } = props;
 
-    const [formState, setFormState] = useState<ExportParams>({ fileName: '', title: '', favicon: '' });
+    const [formState, setFormState] = useState<ExportParams>({ fileName: '', title: '', favicon: null });
 
     const root = useEditorSelector(selectTreeRoot);
     const gameParams = useEditorSelector(selectGameParams);
@@ -103,7 +88,7 @@ export function Export(props: ExportProps) {
     }, 'mouseup');
 
     const onDownloadZip = useCallback(() => {
-        root && downloadTestZip(formState.fileName, formState.title, images, fonts, root.id, divById, gameParams);
+        root && downloadTestZip(formState.fileName, formState.title, formState.favicon, images, fonts, root.id, divById, gameParams);
     }, [formState, images, fonts, root, divById, gameParams]);
 
 
@@ -120,7 +105,7 @@ export function Export(props: ExportProps) {
     }, [onDownloadZip]);
 
 
-    const handleFaviconChange = useCallback((favicon: string) => {
+    const handleFaviconChange = useCallback((favicon: number | null) => {
         setFormState(state => ({
             ...state,
             favicon,

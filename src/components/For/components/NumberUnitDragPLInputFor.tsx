@@ -2,7 +2,7 @@ import { useForField } from "../context";
 import React, { ReactNode, useCallback } from "react";
 
 import {
-    DragEvent,
+    type DragEvent,
     BlurEnterTextInput,
     DragHandler,
 } from "bbuutoonnss";

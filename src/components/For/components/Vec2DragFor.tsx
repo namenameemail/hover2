@@ -4,7 +4,7 @@ import { useCallback } from "react";
 
 import {
     DragHandler,
-    DragEvent,
+    type DragEvent,
 } from "bbuutoonnss";
 
 export interface Vec2DragForProps {

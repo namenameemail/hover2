@@ -24,7 +24,9 @@ export function createProjectsStore(options: ProjectStoreOptions) {
 
     const updateObjectStore = (_db: IDBDatabase) => {
         db = _db;
-        store = db.createObjectStore(storeName, { keyPath: 'id' })
+        if (!db.objectStoreNames.contains(storeName)) {
+            store = db.createObjectStore(storeName, { keyPath: 'id' });
+        }
 
         bound = true
     };

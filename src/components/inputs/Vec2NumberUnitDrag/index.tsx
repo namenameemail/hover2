@@ -1,7 +1,7 @@
 import React, { ReactNode, useCallback } from "react";
 
 import {
-    DragEvent,
+    type DragEvent,
     DragHandler,
 } from "bbuutoonnss";
 import { NumberUnit, SizeUnit, Vec, Vec2NumberUnit } from "../../../LevelEditor/store/currentProject/tree/types";

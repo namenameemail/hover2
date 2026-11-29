@@ -10,19 +10,34 @@ import { setAssetsState, updateAllAssets } from "../currentProject/assets";
 import { projectsStore } from "../../services/db/stores/projects";
 import { fontsStore, imagesStore } from "../../services/db/stores/assets";
 import { PROJECT_VERSION } from "./version";
+import { migrateProject } from "./migrateProject";
+
+const initialState: Projects = {
+    project: {},
+    isProjectManagerOpen: true,
+    persistError: null,
+};
+
+function persistErrorMessage(error: unknown) {
+    if (error instanceof Error && error.message) {
+        return error.message;
+    }
+
+    return 'failed';
+}
 
 export const projectManagerSlice = createSlice({
-    name: 'activeElement',
-    initialState: {
-        project: {},
-        isProjectManagerOpen: true,
-    },
+    name: 'projectsManager',
+    initialState,
     reducers: {
         setProjects: (state: Projects, action: PayloadAction<ProjectById>) => {
             state.project = action.payload;
         },
         setProjectManagerOpen: (state: Projects, action: PayloadAction<boolean>) => {
             state.isProjectManagerOpen = action.payload;
+        },
+        setPersistError: (state: Projects, action: PayloadAction<string | null>) => {
+            state.persistError = action.payload;
         },
         addProject: (state: Projects, action: PayloadAction<Project>) => {
             return {
@@ -48,10 +63,12 @@ export const {
     // removeProject,
     setProjects,
     setProjectManagerOpen,
+    setPersistError,
 } = projectManagerSlice.actions;
 
 export const selectProjects = (state: AppState) => state.projects.project;
 export const selectIsProjectManagerOpen = (state: AppState) => state.projects.isProjectManagerOpen;
+export const selectPersistError = (state: AppState) => state.projects.persistError;
 
 export const loadProjectsFromDb = (): ThunkAction<void, AppState, unknown, AnyAction> =>
     async (dispatch, getState) => {
@@ -60,13 +77,17 @@ export const loadProjectsFromDb = (): ThunkAction<void, AppState, unknown, AnyAc
             const projects = await projectsStore.getAll();
 
             dispatch(projectManagerSlice.actions.setProjects(
-                projects.reduce((res, project) => ({
-                    ...res,
-                    [project.id]: project
-                }), {})
+                projects.reduce((res, project) => {
+                    const migrated = migrateProject(project);
+                    return {
+                        ...res,
+                        [migrated.id]: migrated,
+                    };
+                }, {})
             ));
+            dispatch(setPersistError(null));
         } catch (error) {
-
+            dispatch(setPersistError(persistErrorMessage(error)));
         }
     };
 
@@ -81,11 +102,9 @@ export const addEmptyProject = ({ name }: { name: string }): ThunkAction<void, A
             };
 
             await projectsStore.put(newProject);
-
-            // dispatch(projectManagerSlice.actions.addProject(newProject));
-            dispatch(loadProjectsFromDb());
+            await dispatch(loadProjectsFromDb());
         } catch (error) {
-
+            dispatch(setPersistError(persistErrorMessage(error)));
         }
 
     };
@@ -105,13 +124,11 @@ export const removeProject = (id: string): ThunkAction<void, AppState, unknown, 
             await Promise.all(projectToDelete.assets.fonts.map((fontAsset) => fontsStore.remove(fontAsset.id)))
 
             await projectsStore.remove(id);
-
-            dispatch(loadProjectsFromDb());
+            dispatch(projectManagerSlice.actions.removeProject(id));
+            dispatch(setPersistError(null));
         } catch (error) {
-
+            dispatch(setPersistError(persistErrorMessage(error)));
         }
-
-        dispatch(projectManagerSlice.actions.removeProject(id));
     };
 
 export const openProject = (id: string): ThunkAction<void, AppState, unknown, AnyAction> =>
@@ -137,7 +154,14 @@ export const saveCurrentProject = (): ThunkAction<void, AppState, unknown, AnyAc
     const { currentProjectId, currentProject, projects } = state;
 
     if (!currentProjectId) {
-        return
+        return;
+    }
+
+    const listedProject = projects.project[currentProjectId];
+
+    if (!listedProject) {
+        dispatch(setPersistError('project is not in the list'));
+        return;
     }
 
     const projectToSave: Project = {
@@ -145,22 +169,20 @@ export const saveCurrentProject = (): ThunkAction<void, AppState, unknown, AnyAc
         updatedAt: Date.now(),
 
         id: currentProjectId,
-        name: projects.project[currentProjectId].name,
-        createdAt: projects.project[currentProjectId].createdAt,
+        name: listedProject.name,
+        createdAt: listedProject.createdAt,
 
         tree: currentProject.tree.present,
-        // templates: currentProject.
         assets: currentProject.assets,
         editorParams: currentProject.editorParams,
         currentRegime: currentProject.currentRegime,
-    }
+    };
 
     try {
         await projectsStore.put(projectToSave);
-
-        dispatch(loadProjectsFromDb());
+        await dispatch(loadProjectsFromDb());
     } catch (error) {
-
+        dispatch(setPersistError(persistErrorMessage(error)));
     }
 
 };

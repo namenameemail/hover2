@@ -3,7 +3,7 @@ import { useCallback } from "react";
 
 import {
     DragHandler,
-    DragEvent,
+    type DragEvent,
 } from "bbuutoonnss";
 
 export enum NumberDragForDirection {

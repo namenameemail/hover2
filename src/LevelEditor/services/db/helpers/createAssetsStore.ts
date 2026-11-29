@@ -38,11 +38,12 @@ export function createAssetsStore<TItem extends AssetDbItem = AssetDbItem>(optio
     };
     const updateObjectStore = (_db: IDBDatabase) => {
         db = _db;
-        store = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true })
+        if (!db.objectStoreNames.contains(storeName)) {
+            store = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+            store.createIndex("projectId", "projectId", { unique: false });
+            projectIdIndex = store.index("projectId");
+        }
 
-        store.createIndex("projectId", "projectId", { unique: false });
-
-        projectIdIndex = store.index("projectId");
         bound = true
     };
 

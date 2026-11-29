@@ -2,7 +2,7 @@ import { useForField } from "../context";
 
 import {
     BlurEnterNumberInput,
-    BlurEnterInputProps,
+    type BlurEnterInputProps,
 } from "bbuutoonnss";
 
 export type BlurEnterNumberInputForProps = {

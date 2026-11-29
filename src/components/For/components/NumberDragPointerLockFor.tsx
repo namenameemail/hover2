@@ -3,7 +3,7 @@ import { ReactNode, useCallback } from "react";
 import { getDist, NumberDragForDirection } from "./NumberDragFor";
 
 import {
-    DragEvent,
+    type DragEvent,
     DragHandler,
 } from "bbuutoonnss";
 

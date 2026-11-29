@@ -5,7 +5,7 @@ import { selectEditorParams } from "../../../../store/currentProject/editorParam
 import { addChildren, selectTreeRootId } from "../../../../store/currentProject/tree";
 import cn from "classnames";
 import styles from "./styles.module.css";
-import { DragEvent, DragHandler, DragHandlerImperativeHandler, getRandomColor } from 'bbuutoonnss';
+import { type DragEvent, DragHandler, type DragHandlerImperativeHandler, getRandomColor } from 'bbuutoonnss';
 import { setActiveDiv } from "../../../../store/currentProject/tree";
 // import { getDivSizeById } from "../../refService";
 import { getValueChangeByUnit } from "../../../../../components/inputs/Vec2NumberUnitDrag";
