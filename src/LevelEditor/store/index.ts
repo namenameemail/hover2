@@ -1,7 +1,7 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import logger from 'redux-logger';
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
-import { AnyAction } from "redux";
+import { AnyAction, Middleware } from "redux";
 import { currentProjectReducer } from "./currentProject";
 import { AppState } from "./types";
 import { currentProjectIdSlice } from "./currentProjectId";
@@ -15,7 +15,7 @@ const rootReducer = combineReducers<AppState>({
 });
 
 export const store = configureStore({
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(logger),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(logger as Middleware),
     reducer: rootReducer
 });
 

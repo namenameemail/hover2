@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DivId, ReceivableCollectableParameters, Vec } from "../../store/currentProject/tree/types";
 import { DivHover } from "../../../components/DivHover/DivHover";
 import { getStyles, DivStyles } from "./helpers/configureStyles";
-import { useViewContext, ViewContextValue } from "../Preview/context/ViewContext";
+import { useViewContext } from "../Preview/context/ViewContext";
 import { useDivRefContext } from "../Preview/context/DivRefContext";
 import { useViewData } from "./context/ViewDataContext";
 import { useDivRefRegistration } from "../../services/divRefService/hooks/useDivRefRegistration";
@@ -42,6 +42,10 @@ export function ViewDiv(props: ViewDivProps) {
     const state = getDivById(id);
 
     const viewContext = useViewContext();
+
+    if (!viewContext.isActive) {
+        throw new Error('ViewDiv must be used within ViewProvider');
+    }
 
     const { getRootSize } = viewContext;
 
@@ -103,9 +107,9 @@ export function ViewDiv(props: ViewDivProps) {
             openEvent={state.behaviourParameters.openEvent}
             closeEvent={state.behaviourParameters.closeEvent}
             collectEvent={state.behaviourParameters.collectableParameters.collectEvent}
-            onCollect={viewContext.isActive ? (viewContext as ViewContextValue).onCollect : undefined}
-            isReceiving={viewContext.isActive && !!(viewContext as ViewContextValue).state.currentActiveCollectableId}
-            onReceive={viewContext.isActive ? (viewContext as ViewContextValue).onReceive : undefined}
+            onCollect={viewContext.onCollect}
+            isReceiving={!!viewContext.state.currentActiveCollectableId}
+            onReceive={viewContext.onReceive}
             stopClickPropagation={state.behaviourParameters.stopClickPropagation && !isSelectorItem}
             onClick={onClick}
             path={path}

@@ -4,6 +4,7 @@ import path from 'path'
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { playerHtml } from './vite-plugins/playerHtml'
 import { localBbuutoonnss } from './vite-plugins/localBbuutoonnss'
+import { typecheckWatch } from './vite-plugins/typecheckWatch'
 
 export default defineConfig(({ command, mode }) => {
     const bbuutoonnss = localBbuutoonnss(command, mode, __dirname)
@@ -14,6 +15,7 @@ export default defineConfig(({ command, mode }) => {
             react(),
             viteSingleFile(),
             playerHtml(),
+            typecheckWatch(),
         ],
         resolve: {
             dedupe: ['react', 'react-dom'],

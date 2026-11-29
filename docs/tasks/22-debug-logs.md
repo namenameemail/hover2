@@ -9,7 +9,6 @@
 ## Где
 
 - `src/LevelEditor/store/currentProject/tree/index.ts`
-- `src/LevelEditor/store/currentProject/templates/index.ts`
 - `src/LevelEditor/store/currentProject/assets/index.ts`
 - `src/LevelEditor/services/db/index.ts`
 - `src/LevelEditor/services/db/helpers/openAppDatabase.ts`

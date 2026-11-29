@@ -1,4 +1,4 @@
-import { Context, createContext, PropsWithChildren, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, PropsWithChildren, useCallback, useContext, useMemo, useState } from "react";
 import { DivId, Vec } from "../../../store/currentProject/tree/types";
 
 export type ViewContextState = {
@@ -84,11 +84,11 @@ export function ViewProvider(props: PropsWithChildren<ViewProviderProps>) {
     );
 }
 
-export function useViewContext(): (ViewContextValue | {}) & { isActive: boolean } {
+export type ViewContextResult = (ViewContextValue & { isActive: true }) | { isActive: false };
 
-    const context = useContext<ViewContextValue>(
-        (ViewContext as unknown) as Context<ViewContextValue>
-    );
+export function useViewContext(): ViewContextResult {
+
+    const context = useContext(ViewContext);
 
     if (!context) {
         return {

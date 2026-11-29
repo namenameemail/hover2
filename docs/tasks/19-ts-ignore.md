@@ -4,7 +4,7 @@
 
 ## Проблема
 
-`strict: true` включён, но ошибки закрыты `@ts-ignore`. Так помечены импорт `file-saver` и компоненты `Export`, `ImageSelect`, `FontSelect`, `CollectableSelect`, `EditorCanvas`, сторы assets и templates.
+`strict: true` включён, но ошибки закрыты `@ts-ignore`. Так помечены импорт `file-saver` и компоненты `Export`, `ImageSelect`, `FontSelect`, `CollectableSelect`, `EditorCanvas`, стор assets.
 
 ## Где
 
@@ -13,12 +13,10 @@
 - `src/LevelEditor/components/ImageSelect/index.tsx`
 - `src/LevelEditor/components/FontSelect/index.tsx`
 - `src/LevelEditor/components/CollectableSelect/index.tsx`
-- `src/LevelEditor/components/Brushes/index.tsx`
 - `src/LevelEditor/components/Assets/components/AssetBrowser/index.tsx`
 - `src/LevelEditor/components/Assets/components/ImageBrowserItem/index.tsx`
 - `src/LevelEditor/components/Assets/components/FontBrowserItem/index.tsx`
 - `src/LevelEditor/store/currentProject/assets/index.ts`
-- `src/LevelEditor/store/currentProject/templates/index.ts`
 
 ## Сделать
 

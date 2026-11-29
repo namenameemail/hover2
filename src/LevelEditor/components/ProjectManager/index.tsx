@@ -63,8 +63,8 @@ export function ProjectManager(props: ProjectManagerProps) {
                     placeholder={"add"}
                     onKeyDown={(e) => {
                         if (e.key === "Enter") {
-                            dispatch(addEmptyProject({ name: e.target.value }));
-                            e.target.value = "";
+                            dispatch(addEmptyProject({ name: e.currentTarget.value }));
+                            e.currentTarget.value = "";
                         }
                     }}
                 />
