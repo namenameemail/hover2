@@ -14,7 +14,8 @@ import { selectTreeRoot } from "../../store/currentProject/tree";
 import { Div, DivById, DivId } from "../../store/currentProject/tree/types";
 import { AppState } from "../../store/types";
 import { store } from "../../store";
-import html from './index.html?raw';
+import { loadPlayerHtml } from 'virtual:player-html';
+import { JSON_PLACEHOLDER, TITLE_PLACEHOLDER } from './placeholders';
 import { GameParams } from "../../store/currentProject/gameParams/types";
 import { selectGameParams } from "../../store/currentProject/gameParams";
 import { For } from "../../../components/For";
@@ -58,10 +59,7 @@ async function downloadTestZip(filename: string, title: string, images: Asset[],
 
     const dataString = JSON.stringify({ images, fonts, rootId, divById, gameParams });
 
-    const JSON_PLACEHOLDER = '{ "jsonPlaceHolder": "" }';
-    const TITLE_PLACEHOLDER = '<!--title-placeholder-->';
-
-    let text = html;
+    let text = await loadPlayerHtml();
 
     text = replace(text, JSON_PLACEHOLDER, dataString);
     text = replace(text, TITLE_PLACEHOLDER, title);
