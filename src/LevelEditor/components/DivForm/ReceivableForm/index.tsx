@@ -84,20 +84,19 @@ export function ReceivableForm(props: ReceivableFormProps) {
     const dispatch = useEditorDispatch();
 
     const handleDivStyleParamsChange = useCallback((params: DivStyleParameters, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivStyleParameters({ id, params, nohistory: isIntermediate }));
+        dispatch(updateDivStyleParameters({ id, params }, isIntermediate));
     }, [id, styleParameters]);
     const handleDivPosParamsChange = useCallback((params: DivPositionParameters, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivPositionParameters({ id, params, nohistory: isIntermediate }));
+        dispatch(updateDivPositionParameters({ id, params }, isIntermediate));
     }, [id, styleParameters]);
     const handleDivBehaveParamsChange = useCallback((params: DivBehaviourParameters, name?: string, isIntermediate?: boolean) => {
-        dispatch(updateDivBehaviourParameters({ id, params, nohistory: isIntermediate }));
+        dispatch(updateDivBehaviourParameters({ id, params }, isIntermediate));
     }, [id, styleParameters]);
     const handleCollectParamsChange = useCallback((collectableParameters: CollectableParameters, name?: string, isIntermediate?: boolean) => {
         dispatch(updateDivBehaviourParameters({
             id,
             params: { ...behaviourParameters, collectableParameters },
-            nohistory: isIntermediate
-        }));
+        }, isIntermediate));
     }, [id, behaviourParameters]);
 
     const handleReceiverParamsChange = useCallback((receiverParameters: ReceiverParameters, name?: string, isIntermediate?: boolean) => {
@@ -105,8 +104,7 @@ export function ReceivableForm(props: ReceivableFormProps) {
         dispatch(updateDivReceiverParameters({
             id,
             params: receiverParameters,
-            nohistory: isIntermediate
-        }));
+        }, isIntermediate));
     }, [id]);
 
 

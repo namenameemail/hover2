@@ -33,34 +33,34 @@ export const treeSlice = createSlice({
         setTreeState: (state: Tree, action: PayloadAction<Tree>) => {
             return action.payload;
         },
-        setActiveDiv: (state: Tree, action: PayloadAction<{ id: string, nohistory?: boolean }>) => {
+        setActiveDiv: (state: Tree, action: PayloadAction<{ id: string }>) => {
             state.activeDivId = action.payload.id;
         },
         resetActiveDiv: (state: Tree) => {
             state.activeDivId = null;
         },
-        updateDivStyleParameters: (state: Tree, action: PayloadAction<{ params: DivStyleParameters, id: string, nohistory?: boolean }>) => {
+        updateDivStyleParameters: (state: Tree, action: PayloadAction<{ params: DivStyleParameters, id: string }>) => {
             const { id, params } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
                 styleParameters: params
             }));
         },
-        updateDivPositionParameters: (state: Tree, action: PayloadAction<{ params: DivPositionParameters, id: string, nohistory?: boolean }>) => {
+        updateDivPositionParameters: (state: Tree, action: PayloadAction<{ params: DivPositionParameters, id: string }>) => {
             const { id, params } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
                 positionParameters: params
             }));
         },
-        updateDivBehaviourParameters: (state: Tree, action: PayloadAction<{ params: DivBehaviourParameters, id: string, nohistory?: boolean }>) => {
+        updateDivBehaviourParameters: (state: Tree, action: PayloadAction<{ params: DivBehaviourParameters, id: string }>) => {
             const { id, params } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
                 behaviourParameters: params
             }));
         },
-        updateDivCollectableParameters: (state: Tree, action: PayloadAction<{ params: CollectableParameters, id: string, nohistory?: boolean }>) => {
+        updateDivCollectableParameters: (state: Tree, action: PayloadAction<{ params: CollectableParameters, id: string }>) => {
             const { id, params } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
@@ -70,7 +70,7 @@ export const treeSlice = createSlice({
                 }
             }));
         },
-        updateDivReceiverParameters: (state: Tree, action: PayloadAction<{ params: ReceiverParameters, id: string, nohistory?: boolean }>) => {
+        updateDivReceiverParameters: (state: Tree, action: PayloadAction<{ params: ReceiverParameters, id: string }>) => {
             const { id, params } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
@@ -80,7 +80,7 @@ export const treeSlice = createSlice({
                 }
             }));
         },
-        updateDivReceivableCollectableParameters: (state: Tree, action: PayloadAction<{ params: ReceivableCollectableParameters | undefined, id: string, collectableId: string, nohistory?: boolean }>) => {
+        updateDivReceivableCollectableParameters: (state: Tree, action: PayloadAction<{ params: ReceivableCollectableParameters | undefined, id: string, collectableId: string }>) => {
             const { id, collectableId, params } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
@@ -96,7 +96,7 @@ export const treeSlice = createSlice({
                 }
             }));
         },
-        setDivReceivableCollectableInitialParameters: (state: Tree, action: PayloadAction<{ id: string, collectableId: string, nohistory?: boolean }>) => {
+        setDivReceivableCollectableInitialParameters: (state: Tree, action: PayloadAction<{ id: string, collectableId: string }>) => {
             const { id, collectableId } = action.payload;
             state.div = updateById(state.div, id, (state: Div) => ({
                 ...state,
@@ -195,24 +195,30 @@ export const selectIdsPathById = (id: string) => (state: AppState): DivId[] => g
 export const selectOrderPathById = (id: string) => (state: AppState): string => getOrderPathById(state.currentProject.tree.present.div, id);
 export const selectActiveDivId = (state: AppState) => state.currentProject.tree.present.activeDivId;
 export const selectReceivableCollectableParams = (id: string, collectableId: string) => (state: AppState) => {
-    console.log(666, selectDivById(id)(state).behaviourParameters.receiverParameters.receivableCollectablesParameters)
     return selectDivById(id)(state).behaviourParameters.receiverParameters.receivableCollectablesParameters[collectableId]
 };
 
+function withHistory<P>(action: (payload: P) => PayloadAction<P>) {
+    return (payload: P, nohistory?: boolean) => ({
+        ...action(payload),
+        meta: { nohistory },
+    });
+}
+
+export const updateDivStyleParameters = withHistory(treeSlice.actions.updateDivStyleParameters);
+export const updateDivPositionParameters = withHistory(treeSlice.actions.updateDivPositionParameters);
+export const updateDivBehaviourParameters = withHistory(treeSlice.actions.updateDivBehaviourParameters);
+export const updateDivCollectableParameters = withHistory(treeSlice.actions.updateDivCollectableParameters);
+export const updateDivReceiverParameters = withHistory(treeSlice.actions.updateDivReceiverParameters);
+export const updateDivReceivableCollectableParameters = withHistory(treeSlice.actions.updateDivReceivableCollectableParameters);
+export const setDivReceivableCollectableInitialParameters = withHistory(treeSlice.actions.setDivReceivableCollectableInitialParameters);
 export const {
-    updateDivStyleParameters,
-    updateDivPositionParameters,
-    updateDivBehaviourParameters,
-    updateDivCollectableParameters,
-    updateDivReceiverParameters,
-    updateDivReceivableCollectableParameters,
-    setDivReceivableCollectableInitialParameters,
     addChildren,
     setTreeState,
 } = treeSlice.actions;
 
-export const setActiveDiv = (id: string): ThunkAction<void, AppState, unknown, AnyAction> => (dispatch, getState) => {
-    dispatch(treeSlice.actions.setActiveDiv({ id, nohistory: true }));
+export const setActiveDiv = (id: string): ThunkAction<void, AppState, unknown, AnyAction> => (dispatch) => {
+    dispatch(withHistory(treeSlice.actions.setActiveDiv)({ id }, true));
 };
 
 export const deleteDiv = ({ id }: { id: string }): ThunkAction<void, AppState, unknown, AnyAction> => (dispatch, getState) => {
@@ -271,5 +277,5 @@ export const divDown = ({ id }: { id: string }): ThunkAction<void, AppState, unk
 
 export const treeSliceUndoableReducer = undoable(treeSlice.reducer, {
     limit: 10,
-    filter: action => !action.payload.nohistory
+    filter: (action: AnyAction) => !action.meta?.nohistory
 });

@@ -8,7 +8,6 @@
 
 ## Где
 
-- `src/LevelEditor/store/currentProject/tree/index.ts`
 - `src/LevelEditor/store/currentProject/assets/index.ts`
 - `src/LevelEditor/services/db/index.ts`
 - `src/LevelEditor/services/db/helpers/openAppDatabase.ts`
@@ -27,7 +26,7 @@
 
 ## Сделать
 
-Удалить логи, которые печатают промежуточное состояние. `console.error` оставить только там, где ошибка иначе никуда не попадает, и до задачи [03](03-persist-errors.md) не подменять им сообщение в UI.
+Удалить логи, которые печатают промежуточное состояние. `console.error` оставить только там, где ошибка иначе никуда не попадает, и до задачи [03](done/03-persist-errors.md) не подменять им сообщение в UI.
 
 Пустые хоткеи cut/copy/paste разбирает [08](08-regime-duplication.md). Здесь убирается сам вывод в консоль, если обработчик ещё жив.
 

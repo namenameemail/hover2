@@ -2,6 +2,7 @@
 
 Новые сверху.
 
+- 2026-11-29 23:06 — [03 ошибки сохранения](done/03-persist-errors.md)
 - 2026-11-29 22:57 — [01 превью и экспорт](done/01-preview-subscription.md)
 - 2026-11-29 16:05 — [21 имена модулей](done/21-module-names.md)
 - 2026-11-29 16:05 — [14 зависимость bbuutoonnss](done/14-installable-dependency.md)

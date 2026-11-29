@@ -96,8 +96,7 @@ export function EditDiv(props: EditDivProps) {
                 ...state.positionParameters,
                 [name]: value
             },
-            nohistory: isIntermediate
-        }));
+        }, isIntermediate));
     }, [id, state]);
 
     const handleMouseDown = useCallback((e: React.MouseEvent) => {
