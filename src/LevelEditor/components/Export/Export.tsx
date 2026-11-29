@@ -1,7 +1,7 @@
 import styles from './styles.module.css';
 import cn from 'classnames';
 import React, { useCallback, useRef, useState } from "react";
-import { useEditorSelector } from "../../store";
+import { store } from "../../store";
 import {
     selectFonts,
     selectImages,
@@ -10,10 +10,9 @@ import JSZip from "jszip";
 // @ts-ignore
 import { saveAs } from 'file-saver';
 import { Asset } from "../../store/currentProject/assets/types";
-import { selectTreeRoot } from "../../store/currentProject/tree";
-import { Div, DivById, DivId } from "../../store/currentProject/tree/types";
+import { selectDivByIdMap, selectTreeRoot } from "../../store/currentProject/tree";
+import { DivById, DivId } from "../../store/currentProject/tree/types";
 import { AppState } from "../../store/types";
-import { store } from "../../store";
 import { loadPlayerHtml } from 'virtual:player-html';
 import { buildSiteHtml } from './siteHtml';
 import { GameParams } from "../../store/currentProject/gameParams/types";
@@ -71,12 +70,6 @@ export function Export(props: ExportProps) {
 
     const [formState, setFormState] = useState<ExportParams>({ fileName: '', title: '', favicon: null });
 
-    const root = useEditorSelector(selectTreeRoot);
-    const gameParams = useEditorSelector(selectGameParams);
-    const images = useEditorSelector(selectImages);
-    const fonts = useEditorSelector(selectFonts);
-    const divById = (store.getState() as AppState).currentProject.tree.present.div;
-
     const elRef = useRef<HTMLDivElement>(null);
 
     useClickOutside(elRef, () => {
@@ -88,8 +81,22 @@ export function Export(props: ExportProps) {
     }, 'mouseup');
 
     const onDownloadZip = useCallback(() => {
-        root && downloadTestZip(formState.fileName, formState.title, formState.favicon, images, fonts, root.id, divById, gameParams);
-    }, [formState, images, fonts, root, divById, gameParams]);
+        const state = store.getState() as AppState;
+        const root = selectTreeRoot(state);
+        if (!root) {
+            return;
+        }
+        downloadTestZip(
+            formState.fileName,
+            formState.title,
+            formState.favicon,
+            selectImages(state),
+            selectFonts(state),
+            root.id,
+            selectDivByIdMap(state),
+            selectGameParams(state),
+        );
+    }, [formState]);
 
 
     const [open, setOpen] = useState(false);

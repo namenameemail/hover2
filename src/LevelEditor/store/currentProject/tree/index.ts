@@ -177,6 +177,7 @@ export const treeSlice = createSlice({
 });
 
 export const selectTreeRootId = (state: AppState): string => state.currentProject.tree.present.rootDivId;
+export const selectDivByIdMap = (state: AppState) => state.currentProject.tree.present.div;
 export const selectTreeRoot = (state: AppState): Div | undefined => state.currentProject.tree.present.div[state.currentProject.tree.present.rootDivId];
 export const selectDivById = (id: string) => (state: AppState): Div => {
     const div = state.currentProject.tree.present.div[id];
